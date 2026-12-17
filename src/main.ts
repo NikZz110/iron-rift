@@ -16,7 +16,8 @@ import { Motion, dt, eyeOffset } from './motion'
 import type { Mixer } from './audio'
 import { touchControls } from './touch'
 import { Soundscape } from './soundscape'
-import { applyTranslations, getLocale, setLocale, t } from './i18n'
+import { t } from './i18n'
+import { createMenu } from './menu'
 import {
   canSaveGame,
   getLatestSave,
@@ -30,7 +31,6 @@ import {
 
 const canvas = document.querySelector('canvas')!
 const menu = document.querySelector('main')!
-const play = menu.querySelector('button')!
 const status = document.querySelector('#error')!
 const aim = document.querySelector<HTMLElement>('#aim')!
 const debug = document.querySelector('pre')!
@@ -149,15 +149,17 @@ export async function main(audio: Mixer) {
     const saved = saveGame(slot, snapshot())
     if (!saved) return false
     autosaveTimer = 0
-    refreshMenuButtons()
+    menuUI.refresh()
     return true
   }
 
-  function saveManual(slot: Exclude<SaveSlotId, 'auto'>) {
+  function saveManual(slot: Exclude<SaveSlotId, 'auto'>): boolean {
     if (performSave(slot)) {
       audio.cue('click', 0.22)
       tell(t('notice.saved'), NOTICE_TIME.quick)
+      return true
     }
+    return false
   }
 
   function autosave() {
@@ -212,69 +214,37 @@ export async function main(audio: Mixer) {
     syncBodyRefs()
   }
 
-  // UI кнопок збережень/мови у меню та на паузі
-  const actionsRow = menu.querySelector('.actions')!
-  const menuExtra = document.createElement('div')
-  menuExtra.style.display = 'flex'
-  menuExtra.style.flexWrap = 'wrap'
-  menuExtra.style.gap = '8px'
-  menuExtra.style.marginTop = '12px'
-
-  const makeBtn = (i18nKey: Parameters<typeof t>[0], onClick: () => void) => {
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.dataset.i18n = i18nKey
-    btn.textContent = t(i18nKey)
-    btn.style.padding = '10px 14px'
-    btn.style.fontSize = '12px'
-    btn.style.gap = '10px'
-    btn.onclick = onClick
-    menuExtra.appendChild(btn)
-    return btn
-  }
-
-  const langBtn = makeBtn('menu.langToggle', () => {
-    setLocale(getLocale() === 'uk' ? 'en' : 'uk')
-    applyTranslations()
-    refreshMenuButtons()
-  })
-  const save1Btn = makeBtn('menu.saveSlot1', () => saveManual('slot1'))
-  const save2Btn = makeBtn('menu.saveSlot2', () => saveManual('slot2'))
-  const save3Btn = makeBtn('menu.saveSlot3', () => saveManual('slot3'))
-  const loadAutoBtn = makeBtn('menu.loadAuto', () => {
-    if (loadFromSlot('auto')) void enterGame()
-  })
-  const load1Btn = makeBtn('menu.loadSlot1', () => {
-    if (loadFromSlot('slot1')) void enterGame()
-  })
-  const load2Btn = makeBtn('menu.loadSlot2', () => {
-    if (loadFromSlot('slot2')) void enterGame()
-  })
-  const load3Btn = makeBtn('menu.loadSlot3', () => {
-    if (loadFromSlot('slot3')) void enterGame()
+  const menuUI = createMenu({
+    onContinue: () => {
+      if (!started) {
+        const latest = getLatestSave()
+        if (latest) applySaveData(latest)
+        else startNewRun()
+      }
+      void enterGame()
+    },
+    onNewGame: () => {
+      started = false
+      startNewRun()
+      void enterGame()
+    },
+    onSaveSlot: (slot) => saveManual(slot),
+    onLoadSlot: (slot) => {
+      if (loadFromSlot(slot)) void enterGame()
+    },
+    onReturnToTitle: () => {
+      started = false
+      setBossFightActive(false)
+    },
+    onDeny: () => audio.cue('deny', 0.27),
   })
 
-  actionsRow.parentElement!.insertBefore(menuExtra, actionsRow.nextSibling)
-
-  function refreshMenuButtons() {
-    const blocked = isBossFightActive()
-    save1Btn.disabled = blocked
-    save2Btn.disabled = blocked
-    save3Btn.disabled = blocked
-    loadAutoBtn.disabled = !loadGame('auto')
-    load1Btn.disabled = !loadGame('slot1')
-    load2Btn.disabled = !loadGame('slot2')
-    load3Btn.disabled = !loadGame('slot3')
-    langBtn.textContent = getLocale() === 'uk' ? 'Мова: УКР' : 'Lang: EN'
-  }
-  refreshMenuButtons()
-
-  // Expose minimal boss-fight hook for future boss modules.
+  // Хук для майбутніх бос-файтів: блокує збереження на старті бою й робить автосейв після перемоги.
   ;(window as unknown as { __ironBandBossSave?: (active: boolean) => void }).__ironBandBossSave = (
     active: boolean,
   ) => {
     setBossFightActive(active)
-    refreshMenuButtons()
+    menuUI.refresh()
     if (!active) autosave()
   }
 
@@ -313,13 +283,7 @@ export async function main(audio: Mixer) {
     jump = false
     menu.hidden = false
     aim.hidden = true
-    const heading = menu.querySelector('h1')!
-    heading.dataset.i18n = 'menu.paused'
-    heading.textContent = t('menu.paused')
-    const playLabel = play.querySelector('span')!
-    playLabel.dataset.i18n = 'menu.resume'
-    playLabel.textContent = t('menu.resume')
-    refreshMenuButtons()
+    menuUI.setMode('pause')
     if (document.pointerLockElement === canvas) document.exitPointerLock()
   }
   function lockError() {
@@ -342,16 +306,6 @@ export async function main(audio: Mixer) {
     } catch {
       lockError()
     }
-  }
-  play.onclick = () => {
-    if (!started && getLatestSave()) {
-      // На першому старті, якщо є збереження, підтягуємо останнє; інакше стартуємо нову гру.
-      const latest = getLatestSave()
-      if (latest) applySaveData(latest)
-    } else if (!started) {
-      startNewRun()
-    }
-    void enterGame()
   }
   document.addEventListener('pointerlockerror', lockError)
   document.addEventListener('pointerlockchange', () => {
@@ -406,7 +360,7 @@ export async function main(audio: Mixer) {
 
   audio.onMute = message => tell(message, NOTICE_TIME.quick)
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'F3' && !play.disabled) {
+    if (e.code === 'F3' && !menu.inert) {
       e.preventDefault()
       if (!e.repeat) {
         redraw = true
@@ -419,7 +373,12 @@ export async function main(audio: Mixer) {
       saveManual('slot1')
       return
     }
-    if (!playing) return
+    if (!playing) {
+      if (e.code === 'Escape' && !menu.hidden && !e.repeat) {
+        menuUI.handleEscape()
+      }
+      return
+    }
     if (e.code === 'Escape') {
       pause()
       return

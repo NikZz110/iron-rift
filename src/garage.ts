@@ -19,10 +19,10 @@ import { lab, utility } from './lab'
 
 function concrete(random: () => number) {
   return texture(1280, 1920, (c) => {
-    c.fillStyle = '#c2c1b6'
+    c.fillStyle = '#565a60'
     c.fillRect(0, 0, 1280, 1920)
     for (let i = 0; i < 32000; i++) {
-      c.fillStyle = random() < 0.5 ? '#392c1f0f' : '#ffffed1a'
+      c.fillStyle = random() < 0.5 ? '#1a1d2122' : '#c8d6d214'
       c.fillRect(random() * 1280, random() * 1920, random() * 4, random() * 3)
     }
     for (const [x, z, r] of [
@@ -43,8 +43,8 @@ function concrete(random: () => number) {
         c.lineTo(Math.cos(a) * radius * 1.41, Math.sin(a) * radius * 0.84)
       }
       c.closePath()
-      c.fillStyle = '#777a6850'
-      c.strokeStyle = '#514d394a'
+      c.fillStyle = '#2c303666'
+      c.strokeStyle = '#1b1e2255'
       c.lineWidth = 2
       c.fill()
       c.stroke()
@@ -61,9 +61,9 @@ function concrete(random: () => number) {
       c.translate((x + 3.2) * 200, (z + 5.6) * 200)
       c.scale(w * 200, d * 200)
       const g = c.createRadialGradient(0, 0, 0, 0, 0, 1.45)
-      g.addColorStop(0, '#2e2020cb')
-      g.addColorStop(0.55, '#3b29235e')
-      g.addColorStop(1, '#3b292300')
+      g.addColorStop(0, '#121418d4')
+      g.addColorStop(0.55, '#181b2060')
+      g.addColorStop(1, '#181b2000')
       c.fillStyle = g
       c.fillRect(-2, -2, 4, 4)
       c.restore()
@@ -101,10 +101,10 @@ function facade(shop: Workshop) {
   }
   // Raised garage door with two recessed panel rows.
   for (let j = 0; j < 4; j++) {
-    box(0, 2.838, 4.33 - j * 0.637, 4.906, 0.096, 0.626, '#decdae')
-    for (const s of [-1, 1]) box(s * 1.206, 2.78, 4.33 - j * 0.637, 2.248, 0.021, 0.486, '#c7b8a2')
+    box(0, 2.838, 4.33 - j * 0.637, 4.906, 0.096, 0.626, '#393e47')
+    for (const s of [-1, 1]) box(s * 1.206, 2.78, 4.33 - j * 0.637, 2.248, 0.021, 0.486, '#2b3038')
   }
-  box(0, 2.84, 4.666, 5.058, 0.145, 0.116, '#eee0bc')
+  box(0, 2.84, 4.666, 5.058, 0.145, 0.116, '#4b515c')
   // Arched backboard and suspended net.
   cylinder(0, 3.836, 4.297, 0.858, 0.139, '#fff6db', 0.858, 'z')
   box(0, 3.496, 4.303, 1.713, 0.732, 0.161, '#fff6db', 0, 0, false)
@@ -133,9 +133,9 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
   const shop = workshop(scene)
   const { box, decal, wire, light } = shop
   decal(0, 0, -0.8, 6.4, 9.6, 0, concrete(random), true)
-  const paints: Record<string, string> = { beam: '#ac9482', wall: '#988278', ceiling: '#736150' }
+  const paints: Record<string, string> = { beam: '#343942', wall: '#3c424c', ceiling: '#252930' }
   for (const [x, y, z, w, h, d, kind] of solids) {
-    if (paints[kind]) box(x, y, z, w, h, d, kind === 'wall' && z === -5.7 ? '#b59c95' : paints[kind])
+    if (paints[kind]) box(x, y, z, w, h, d, kind === 'wall' && z === -5.7 ? '#313640' : paints[kind])
   }
   // Studs are flush in the portal area. Their exposed faces elsewhere
   // project far enough to support shelves, wire runs and the bulletin board.
@@ -146,15 +146,15 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
       // Include the full span of the horizontal rail to the next stud.
       // Its trailing end must also sit behind the portal film.
       const flat = z + 0.78 >= (s > 0 ? -0.4 : 1.52)
-      box(s * (flat ? 3.248 : 3.144), 1.57, z, 0.104, 3.14, 0.136, '#92755e')
+      box(s * (flat ? 3.248 : 3.144), 1.57, z, 0.104, 3.14, 0.136, '#2b3038')
       if (i < 12 && Math.abs(z + 3.97) > 0.82)
-        box(s * (flat ? 3.242 : 3.152), 1.204, z + 0.39, 0.092, 0.102, 0.744, '#876e56')
+        box(s * (flat ? 3.242 : 3.152), 1.204, z + 0.39, 0.092, 0.102, 0.744, '#272b33')
     }
-    box(s * 3.153, 3.065, -0.8, 0.154, 0.206, 9.6, '#a58971')
-    if (s < 0) box(-3.244, 0.079, -0.8, 0.094, 0.158, 9.6, '#634f42')
+    box(s * 3.153, 3.065, -0.8, 0.154, 0.206, 9.6, '#323842')
+    if (s < 0) box(-3.244, 0.079, -0.8, 0.094, 0.158, 9.6, '#1e2228')
     else {
-      box(3.244, 0.079, -4.91, 0.094, 0.158, 1.38, '#634f42')
-      box(3.244, 0.079, 0.47, 0.094, 0.158, 7.06, '#634f42')
+      box(3.244, 0.079, -4.91, 0.094, 0.158, 1.38, '#1e2228')
+      box(3.244, 0.079, 0.47, 0.094, 0.158, 7.06, '#1e2228')
     }
     if (s === 1)
       wire(
@@ -166,20 +166,20 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
           [3.102, 2.144, -4.624],
         ],
         0.023,
-        '#47403a',
+        '#191c22',
       )
   }
   for (const x of [-3.1, -2, -1, 0.0, 1, 2, 3.1]) {
-    box(x, 3.109, -0.8, 0.146, 0.263, 9.62, '#988677')
-    box(x - 0.056, 3.111, -0.8, 0.013, 0.028, 9.57, '#706159', 0, 0, false)
+    box(x, 3.109, -0.8, 0.146, 0.263, 9.62, '#2e333c')
+    box(x - 0.056, 3.111, -0.8, 0.013, 0.028, 9.57, '#1d2026', 0, 0, false)
   }
   for (const x of [-2.49, -0.814, 0.814, 2.49]) {
     for (const z of [-3.66, -0.422]) {
-      box(x, 3.009, z, 0.369, 0.135, 2.124, '#96938a')
-      for (const dx of [-0.082, 0.082]) light(x + dx, 2.933, z, 0.069, 0.056, 1.979, '#f9fff1')
+      box(x, 3.009, z, 0.369, 0.135, 2.124, '#2a2f36')
+      for (const dx of [-0.082, 0.082]) light(x + dx, 2.933, z, 0.069, 0.056, 1.979, '#d8fff2')
     }
   }
-  for (const x of [-1.64, 0, 1.59]) box(x, 1.619, -5.598, 0.025, 3.228, 0.008, '#856969')
+  for (const x of [-1.64, 0, 1.59]) box(x, 1.619, -5.598, 0.025, 3.228, 0.008, '#252932')
   // The blind beside the shelving sits flush with the wall so the
   // membrane and crossing plane stay aligned when a portal covers it.
   decal(
@@ -190,16 +190,16 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
     1.188,
     -Math.PI / 2,
     texture(512, 400, (c) => {
-      c.fillStyle = '#594637'
+      c.fillStyle = '#22262e'
       c.fillRect(0, 0, 512, 400)
-      c.fillStyle = '#a1896b'
+      c.fillStyle = '#3b424d'
       c.fillRect(5, 5, 502, 390)
-      c.fillStyle = '#3d3f32'
+      c.fillStyle = '#1f242a'
       c.fillRect(18, 18, 476, 364)
       for (let i = 0; i < 15; i++) {
-        c.fillStyle = '#64654f'
+        c.fillStyle = '#2e353d'
         c.fillRect(19, 22 + i * 24, 474, 20)
-        c.fillStyle = '#7e8067'
+        c.fillStyle = '#404952'
         c.fillRect(19, 22 + i * 24, 474, 3)
       }
     }),
@@ -254,7 +254,7 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
     scene.add(l)
   }
   // The key above the bench casts one cached shadow map for stationary props.
-  const key = new T.SpotLight('#ffe9ca', 15.2, 6, 1.26, 0.63)
+  const key = new T.SpotLight('#ffd494', 16.5, 6.4, 1.26, 0.63)
   key.position.set(-1.26, 2.77, -3.04)
   key.target.position.set(-2.58, 0.85, -3.15)
   key.castShadow = true
@@ -291,11 +291,11 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
   lamp(18.22, 5.28, -7.89, '#ffecce', 10, 5.5)
   lamp(13.34, 2.44, -12.07, '#fff1d2', 16.3, 7.2, 'living room')
   lamp(5.27, 2.195, -3.92, '#ffda94', 12.6, 5.5, 'kitchen')
-  lamp(-0.86, 2.32, 2.53, '#c9eeff', 4.8, 5.3)
-  lamp(-0.54, 2.57, -3.91, '#ffdeb7', 5.3, 3.6)
-  lamp(2.612, 1.973, -4.488, '#ffb355', 3.12, 3.15)
-  lamp(1.46, 2.5, -1.625, '#e1edff', 8.95, 5.8)
-  lamp(-1.93, 1.399, 1.062, '#ffe7ba', 1.55, 2.969)
+  lamp(-0.86, 2.32, 2.53, '#72ffd2', 5.8, 6.2)
+  lamp(-0.54, 2.57, -3.91, '#ffcf8a', 6.5, 4.4)
+  lamp(2.612, 1.973, -4.488, '#ff9d42', 4.2, 3.8)
+  lamp(1.46, 2.5, -1.625, '#8ee8ff', 9.2, 6.2)
+  lamp(-1.93, 1.399, 1.062, '#ffc978', 2.4, 3.4)
   return (time: number, viewer?: T.Vector3Like, reduced = false) => {
     const ambient = reduced ? 0 : time
     breeze(ambient)
