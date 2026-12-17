@@ -1,57 +1,64 @@
-# The Garage
+# Iron Band: Metal Show
 
-An unofficial, first-person *Rick and Morty* fan game. Explore the Smith house with Morty, wander down the street, or open a portal to the underground lab. Try switching off Jerry’s TV and see how long it stays off.
+Сюжетна науково-фантастична 3D-гра від 1-ї та 3-ї особи з портальними механіками й елементами шутера.
 
-## Play locally
+**Головний герой:** АнатоліК — геніальний, трохи поплавлений майстер-технар і продюсер гурту **Iron M1LF**.  
+**Напарниця:** Женька — чорнява гітаристка, що прикриває героя протягом кампанії.  
+**Завдання:** визволити викрадених музикантів (**Макса**, **Дена**, **Ірку** та вокаліста **NikSs**) із паралельних вимірів і зіграти фінальний концерт для Потужного, щоб зірвати плани Плешивого.
 
-Use Node.js 22.23 or newer and npm to run the local server. The game requires WebGL 2. Play with a keyboard and mouse in desktop Chrome or with touch controls in landscape on a phone or tablet.
+> Робоча назва репозиторію — `iron-rift`. Проєкт перебуває в активній розробці; тимчасові ассети з базового прототипу підлягають заміні на власні моделі, текстури, звук та арт до релізу.
+
+---
+
+## Вимоги та запуск
+
+Для локальної розробки потрібні **Node.js 22.23 або новіше**, **npm** і підтримка **WebGL 2**.
 
 ```sh
 npm ci
-npm run dev
+npm run app:dev
 ```
 
-To test on a phone on the same trusted Wi-Fi network, run `npm run dev -- --host 0.0.0.0` and open Vite’s Network URL on the phone.
+Команда `npm run app:dev` одночасно піднімає локальний dev-сервер Vite і відкриває гру в окремому десктопному вікні **Electron**.
 
-### Touch controls
+### Інші скрипти
 
-Turn the device sideways and tap **Enter garage**. Drag the left stick to walk and push it to the edge to sprint. Swipe the scene to look around.
+| Команда | Призначення |
+| :--- | :--- |
+| `npm run dev` | Запуск локального сервера Vite без вікна Electron |
+| `npm run build` | Перевірка типів TypeScript і збірка проєкту в `dist/` |
+| `npm run preview` | Локальний перегляд готової збірки |
+| `npm test` | Запуск модульних тестів |
+| `node tools/sound-bank.mjs` | Перезбірка звукового банку (потрібні FFmpeg і `libopus`) |
 
-- Tap **Portal** while aiming at a clear wall to visit the lab. For a local pair, tap **Link** on the first wall and **Portal** on the second. **Clear** closes portals.
-- Tap **Use** to interact with nearby objects and **Jump** to jump.
-- Tap **Item** to switch equipment. The primary button changes with the item. Tap **Inspect**, swipe horizontally to turn the item, then tap **Inspect** again to finish.
-- The upper-left buttons pause the game, toggle sound and change lighting. Turning upright also pauses play. Rotate back and tap **Resume** to continue.
+---
 
-### Keyboard and mouse
+## Поточне керування (клавіатура та миша)
 
-Open the address Vite prints and click **Enter garage**. Walk toward the open garage door and aim at a clear side wall. When the ring turns green, left-click and walk through. The same portal brings you home.
+| Клавіша | Дія |
+| :--- | :--- |
+| `WASD` · `Миша` · `Shift` · `Space` | Рух, огляд, біг, стрибок |
+| `ЛКМ` · `ПКМ` · `R` | Відкрити портал, зв’язати дві локальні стіни, закрити портали |
+| `E` | Взаємодія з дверима, вимикачами та обладнанням |
+| `Колесо миші` · `F` + прокрутка | Перемкнути предмет, оглянути предмет |
+| `L` · `M` · `Esc` | Перемкнути освітлення, звук, пауза / звільнити мишу |
 
-| Controls | Action |
-| --- | --- |
-| WASD · Mouse · Shift · Space | Move, look, sprint, jump |
-| Left-click · Right-click · R | Open a portal, link two local walls, clear portals |
-| E | Interact with doors, switches, TVs and lab equipment |
-| Mouse wheel · Hold F and scroll | Switch items, inspect an item |
-| L · Esc | Cycle lighting, pause and release the mouse |
-| M | Mute or restore sound |
+*(Перемикання камери 1-ї/3-ї особи, бойова система, локалізація UA/EN, налаштування 4K/21:9/32:9, FSR 1.0 та головне меню будуть додаватися поетапно.)*
 
-Sound starts enabled at your last audible volume, or 80% on first play. The loading screen and main menu share a looping theme that fades out when you enter the garage. If your browser blocks autoplay, click anywhere in the game window or press **M** once to start playback. Set the volume in the main menu and press **M** to toggle sound for the current session.
+---
 
-The original sound effects, ambience and title music are synthesized offline. The ready-to-play audio is included in the repository. To regenerate it after editing the synthesis, run `node tools/sound-bank.mjs` with FFmpeg and its libopus encoder installed. Run `npm run build && node tests/audio.mjs` to check playback in Chrome.
+## Стек технологій
 
-Run `npm test` for the unit tests. Run `npm run build && node tests/mobile.mjs` to check touch input and rotation in Chrome mobile emulation. Use `npm run build` to create `dist/` and `npm run preview` to play that build locally.
+* **Оболонка:** Electron (Windows desktop)
+* **Рендеринг:** Three.js (WebGL 2)
+* **Фізика:** Rapier (`@dimforge/rapier3d-compat`)
+* **Мова та збірка:** TypeScript, Vite
+* **Шрифти:** Barlow Condensed, IBM Plex Mono (через Fontsource — під кирилицю та додаткові локалізації шрифтовий набір розширюватиметься)
 
-## Credits
+---
 
-**[Rick and Morty](https://press.wbd.com/na/synopses/rick-and-morty-series-description?language_content_entity=en)** was created by **Dan Harmon and Justin Roiland** for Adult Swim. Special thanks to the show’s character designers, background artists and animators for the Smith family and the world around them.
+## Ліцензія та згадки
 
-- **Visual inspiration** — [Messenger by Abeto](https://www.commarts.com/webpicks/messenger) and [Pudgy World](https://huddle.pudgypenguins.com/news/pudgy-pudgy-world) inspired the lighting and outlines. Thanks to [Nick Welch](https://nickjwelch.artstation.com/projects/nYLDOK) for his Space Cruiser study and [Mdwyer5](https://www.deviantart.com/mdwyer5) for the control room imagery.
-- **Art tools** — [Blender](https://www.blender.org/) for 3D models and OpenAI ImageGen for texture sheets, wall art, lab displays and the social preview.
-- **Game technology** — [Three.js](https://threejs.org/) for rendering, [Rapier](https://rapier.rs/) by Dimforge for physics, [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/) for the build.
-- **Typefaces** — [Barlow Condensed](https://github.com/jpt/barlow) by the Barlow Project authors and [IBM Plex Mono](https://github.com/IBM/plex) by IBM, distributed through [Fontsource](https://fontsource.org/).
-
-## License
-
-The original source code is available under the [MIT License](LICENSE). This grant excludes artwork, models and third-party intellectual property. Libraries and fonts retain their own licenses.
-
-This independent fan project has no affiliation with or endorsement from Adult Swim or Warner Bros. Discovery.
+* Кодова база побудована з використанням відкритого прототипу під ліцензією MIT (див. файл `LICENSE`). Усі бібліотеки та шрифти зберігають власні ліцензії.
+* Ігрові персонажі, сценарій, бренд **Iron Band: Metal Show** та майбутній авторський контент належать розробнику проєкту.
+* Усі тимчасові графічні й аудіо-матеріали сторонніх авторів із базового прототипу не використовуються для комерційного релізу й мають бути замінені.
