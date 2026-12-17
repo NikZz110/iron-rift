@@ -119,6 +119,18 @@ export class Motion {
     return this.body.translation()
   }
 
+  teleport(pos: { x: number; y: number; z: number }, resetVelocity = true) {
+    this.body.setTranslation(pos, true)
+    this.body.setNextKinematicTranslation(pos)
+    if (resetVelocity) {
+      this.vx = 0
+      this.vy = 0
+      this.vz = 0
+      this.grounded = false
+    }
+    this.world.step()
+  }
+
   setSolid(solid: Solid, enabled: boolean) {
     this.world.getCollider(this.colliders.get(solid)!).setEnabled(enabled)
   }

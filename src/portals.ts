@@ -1,6 +1,7 @@
 import type { Door } from './doors'
 import { Box3, Ray, Vector3 } from 'three'
 import { layouts, type Room, type Solid } from './layout'
+import { t } from './i18n'
 
 const wallKinds = new Set([
   'wall', 'partition', 'den wall', 'kitchen wall', 'garden wall', 'upstairs', 'upper portal wall',
@@ -258,14 +259,14 @@ export class Portals {
   // Pending endpoints may arrive in either order. The old pair stays usable
   // until the new one can take over, including during rapid successive clicks.
   request(from: Gate, now: number, button: 'left' | 'right' = 'left') {
-    if (this.closing) return 'Step clear of the closing portal'
+    if (this.closing) return t('portal.stepClear')
     const current = this.active?.inRoom(from.room)[0]?.from
     const left = button === 'left' ? from : (this.pending?.left ?? current)
     const right =
       button === 'right'
         ? from
         : (this.pending?.right ?? this.anchor ?? (this.active?.local ? this.active.right : undefined))
-    if (left && right && overlap(left, right)) return 'Choose a different spot for the second portal'
+    if (left && right && overlap(left, right)) return t('portal.chooseDifferent')
     if (!left) {
       this.anchor = from
       return
@@ -304,18 +305,18 @@ export class Portals {
     if (!job) return
     if (now - job.start >= 10) {
       this.pending = undefined
-      return 'Portal timed out. Try again.'
+      return t('portal.timedOut')
     }
     if (inDoor || now < job.readyAt) return
     this.pending = undefined
-    if (job.from.room !== room || job.from.depth(p) < minDistance) return 'Step back and try again.'
+    if (job.from.room !== room || job.from.depth(p) < minDistance) return t('portal.stepBack')
     if (job.right) {
       const pair = new Pair(job.left, job.right)
       try {
         pair.paths.forEach(warm)
       } catch (error) {
         console.warn('Local portal preview failed', error)
-        return 'Could not open portal. Try again.'
+        return t('portal.openFailed')
       }
       this.active = pair
       this.anchor = undefined
@@ -325,7 +326,7 @@ export class Portals {
     const dest = other(room)
     const safe = exits[dest].filter((g) => clear(g))
     const pool = safe.length > 1 ? safe.filter((g) => g !== this.last[dest]) : safe
-    if (!pool.length) return 'No safe exit. Try again.'
+    if (!pool.length) return t('portal.noSafeExit')
     this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0
     const exit = pool[Math.floor((this.state / 4294967296) * pool.length)]
     this.active = new Pair(job.left, exit)

@@ -1,21 +1,7 @@
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-weight: 800;
-  font-display: swap;
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 400;
-  font-display: swap;
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 600;
-  font-display: swap;
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
-}
+@import '@fontsource/barlow-condensed/800.css';
+@import '@fontsource/oswald/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
 
 * {
   box-sizing: border-box;
@@ -78,10 +64,12 @@ aside div {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-main[inert] .volume, .volume[hidden] {
+main[inert] .volume,
+.volume[hidden] {
   display: none;
 }
-.volume, .volume label {
+.volume,
+.volume label {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -89,7 +77,8 @@ main[inert] .volume, .volume[hidden] {
 .volume label {
   cursor: pointer;
 }
-.volume label:hover, .volume label:focus-within {
+.volume label:hover,
+.volume label:focus-within {
   color: var(--accent);
 }
 #sound-toggle {
@@ -132,10 +121,11 @@ i {
 }
 h1 {
   font:
-    800 clamp(66px, 8.7vw, 162px)/0.95 'Barlow Condensed',
+    800 clamp(52px, 7.2vw, 128px)/0.92 'Barlow Condensed',
+    'Oswald',
     Arial,
     sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   margin: 0 0 28px;
 }
 .actions {
@@ -347,7 +337,7 @@ pre {
   z-index: 1;
   left: 4.5vw;
   bottom: 7vh;
-  font: 800 clamp(48px, 10vmin, 128px)/0.82 'Barlow Condensed', sans-serif;
+  font: 800 clamp(48px, 10vmin, 128px)/0.82 'Barlow Condensed', 'Oswald', sans-serif;
   letter-spacing: -0.035em;
   color: #fff9e6;
   transform: skew(-10deg) rotate(-4deg);
@@ -401,12 +391,16 @@ pre {
   #loading .motel { object-position: 28% 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #loading img, #loading img:nth-child(2), #loading img:nth-child(3), #loading .loading-label svg {
+  #loading img,
+  #loading img:nth-child(2),
+  #loading img:nth-child(3),
+  #loading .loading-label svg {
     animation: none;
   }
 }
 
-#rotate, .touch-help {
+#rotate,
+.touch-help {
   display: none;
 }
 .touch {
@@ -429,11 +423,13 @@ pre {
   right: max(5vw, var(--right));
   top: max(5dvh, var(--top));
 }
-.touch .volume label, .touch #volume {
+.touch .volume label,
+.touch #volume {
   min-height: 44px;
   margin-block: -12px;
 }
-.touch aside, .touch kbd {
+.touch aside,
+.touch kbd {
   display: none;
 }
 .touch .touch-help {
@@ -481,7 +477,7 @@ pre {
   }
   #rotate h2 {
     margin: 28px 0 10px;
-    font: 800 clamp(32px, 10vw, 64px)/1 'Barlow Condensed', sans-serif;
+    font: 800 clamp(32px, 10vw, 64px)/1 'Barlow Condensed', 'Oswald', sans-serif;
     text-transform: uppercase;
   }
   #rotate p {
@@ -507,7 +503,8 @@ pre {
   stroke-linejoin: round;
   pointer-events: none;
 }
-#touch-controls button, #stick {
+#touch-controls button,
+#stick {
   border: 1px solid #e3fff983;
   color: #fff;
   background: #0719209e;
@@ -533,7 +530,8 @@ body:has(#sound-toggle:checked) .mute,
 body:has(#sound-toggle:not(:checked)) .waves {
   display: none;
 }
-.tools, .items {
+.tools,
+.items {
   position: absolute;
   top: var(--top);
   display: flex;
@@ -563,7 +561,8 @@ body:has(#sound-toggle:not(:checked)) .waves {
   position: absolute;
   top: 5%;
 }
-#stick.sprinting, #stick.sprinting div {
+#stick.sprinting,
+#stick.sprinting div {
   border-color: var(--accent);
   background: #35c88466;
 }

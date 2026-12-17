@@ -1,4 +1,7 @@
 import { Mixer } from './audio'
+import { applyTranslations, t } from './i18n'
+
+applyTranslations()
 
 const loading = document.querySelector<HTMLElement>('#loading')!
 const menu = document.querySelector('main')!
@@ -15,9 +18,9 @@ play.addEventListener('pointerdown', event => setTouch(event.pointerType === 'to
 // Rotate the opening picture in this tab so fast refreshes show all three.
 const pictures = Array.from(loading.querySelectorAll('img'))
 try {
-  const index = Number(sessionStorage.getItem('garage.splash')) || 0
+  const index = Number(sessionStorage.getItem('ironband.splash')) || 0
   loading.prepend(...pictures.slice(index))
-  sessionStorage.setItem('garage.splash', String((index + 1) % pictures.length))
+  sessionStorage.setItem('ironband.splash', String((index + 1) % pictures.length))
 } catch {
   // Storage may be disabled. Keep the default order.
 }
@@ -42,7 +45,7 @@ async function start() {
 }
 
 start().catch(error => {
-  document.querySelector('#error')!.textContent = 'Could not load the game. Check your connection and WebGL 2 support, then reload.'
+  document.querySelector('#error')!.textContent = t('error.loadFailed')
   console.error(error)
 }).finally(() => {
   loading.remove()

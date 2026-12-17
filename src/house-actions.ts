@@ -11,6 +11,7 @@ import type { Point } from './portals'
 import { display } from './media'
 import { frontRotation } from './daylight'
 import { limitPointLights } from './occlusion'
+import { t as tr } from './i18n'
 
 export function houseActions(scene: T.Scene, sim: Motion) {
   const doors = residenceDoors()
@@ -120,21 +121,21 @@ export function houseActions(scene: T.Scene, sim: Motion) {
     slidingDoor(balcony, level),
     ...doors.slice(3).map((door) => scene.getObjectByName(door.solid[6])!),
   ]
-  const names = [
-    'front door',
-    'patio door',
-    'balcony door',
-    'bedroom door',
-    'man cave door',
-    'refrigerator',
+  const doorKeys = [
+    'frontDoor',
+    'patioDoor',
+    'balconyDoor',
+    'bedroomDoor',
+    'loungeDoor',
+    'fridge',
     'cupboard',
-    ...drawers.map(() => 'drawer'),
-    ...shedDoors.map(() => 'shed doors'),
-  ]
+    ...drawers.map(() => 'drawer' as const),
+    ...shedDoors.map(() => 'shedDoors' as const),
+  ] as const
   const switches = [
-    { name: 'kitchen', x: 3.498, z: -4.635, yaw: Math.PI / 2 },
-    { name: 'living room', x: 14.056, z: -8.697, yaw: Math.PI },
-  ].map(({ name, x, z, yaw }) => {
+    { name: 'kitchen', key: 'kitchen' as const, x: 3.498, z: -4.635, yaw: Math.PI / 2 },
+    { name: 'living room', key: 'living' as const, x: 14.056, z: -8.697, yaw: Math.PI },
+  ].map(({ name, key, x, z, yaw }) => {
     const plate = new T.Group()
     plate.position.set(x, 1.352, z)
     plate.rotation.y = yaw
@@ -147,7 +148,7 @@ export function houseActions(scene: T.Scene, sim: Motion) {
     plate.add(rocker)
     scene.add(plate)
     const fixtures = scene.children.filter((o) => o.userData.circuit === name)
-    return { name, plate, rocker, fixtures, on: true }
+    return { name, key, plate, rocker, fixtures, on: true }
   })
   const hit = new T.Vector3()
   const bounds = new T.Box3()
@@ -290,17 +291,17 @@ export function houseActions(scene: T.Scene, sim: Motion) {
     hint(camera: T.Camera) {
       const i = target(camera)
       if (i < 0) return ''
-      if (i === golfTarget) return golf.visible ? 'E   Turn TV off' : 'E   Turn TV on'
-      if (i === doors.length) return screen.visible ? 'E   Turn TV off' : 'E   Turn TV on'
+      if (i === golfTarget) return golf.visible ? tr('house.tvOff') : tr('house.tvOn')
+      if (i === doors.length) return screen.visible ? tr('house.tvOff') : tr('house.tvOn')
       if (i > doors.length) {
         const sw = switches[i - doors.length - 1]
-        return 'E   Turn ' + sw.name + ' lights ' + (sw.on ? 'off' : 'on')
+        return tr(sw.on ? `house.lights.${sw.key}.off` : `house.lights.${sw.key}.on`)
       }
       const door = doors[i]
-      if (door.blocked) return 'Stand clear of the ' + names[i]
+      const kind = doorKeys[i]
+      if (door.blocked) return tr(`house.blocked.${kind}`)
       if (door.progress !== Number(door.open)) return ''
-      const open = door.open
-      return 'E   ' + (open ? 'Close ' : 'Open ') + names[i]
+      return tr(door.open ? `house.close.${kind}` : `house.open.${kind}`)
     },
     use(camera: T.Camera) {
       const i = target(camera)

@@ -9,8 +9,10 @@ import { Equipment } from './equipment'
 import { reservoir } from './reservoir'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mugPosition, type Room } from './layout'
+import { t as tr } from './i18n'
 
 const lightNames = ['Daylight', 'Neutral', 'Portal green']
+const lightKeys = ['light.daylight', 'light.neutral', 'light.portalGreen'] as const
 const mugHome = new T.Vector3().copy(mugPosition)
 
 function finishModels(models: T.Group[]) {
@@ -157,8 +159,8 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
       angle = T.MathUtils.clamp(angle + Math.sign(direction), -1, 1)
     },
     cycle() {
-      mode = (mode + 1) % lightNames.length
-      return lightNames[mode]
+      mode = (mode + 1) % lightKeys.length
+      return tr(lightKeys[mode])
     },
     inspect(time: number, eye: T.Vector3) {
       if (eye.distanceTo(mugHome) > 2.6) return false

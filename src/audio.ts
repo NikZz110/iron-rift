@@ -3,6 +3,7 @@ import theme from './title.ogg?url'
 import cues from './sounds.json'
 import type { Point } from './portals'
 import type { Room } from './layout'
+import { t } from './i18n'
 
 export type Cue = keyof typeof cues
 type Location = { x: number; z: number; y?: number }
@@ -69,7 +70,7 @@ export class Mixer {
   constructor() {
     // Mute lasts for this play session. Restore only an audible level on launch.
     try {
-      const saved = Number(localStorage.getItem('garage.volume'))
+      const saved = Number(localStorage.getItem('ironband.volume') ?? localStorage.getItem('garage.volume'))
       if (saved > 0 && saved <= 100) this.previous = saved
     } catch { /* Storage is optional. */ }
     this.slider.valueAsNumber = this.previous
@@ -122,12 +123,12 @@ export class Mixer {
     const value = this.slider.valueAsNumber
     if (value) this.previous = value
     this.toggle.checked = value > 0
-    this.readout.value = value ? value + '%' : 'Off'
+    this.readout.value = value ? value + '%' : t('audio.off')
     const audible = this.playing || (this.title && !document.hidden)
     if (this.ctx && this.master)
       smooth(this.master.gain, audible ? (value / 100) ** 1.5 : 0, this.ctx.currentTime, 0.012)
     try {
-      localStorage.setItem('garage.volume', String(this.previous))
+      localStorage.setItem('ironband.volume', String(this.previous))
     } catch { /* Private browsing. */ }
   }
 
@@ -136,7 +137,8 @@ export class Mixer {
     if (this.title) this.unlock()
     this.slider.valueAsNumber = enabled || waitingForGesture ? this.previous : 0
     this.volume()
-    if (this.playing) this.onMute?.(this.slider.valueAsNumber ? 'Sound ' + this.readout.value : 'Sound muted')
+    if (this.playing)
+      this.onMute?.(this.slider.valueAsNumber ? `${t('audio.soundLevel')} ${this.readout.value}` : t('audio.muted'))
   }
 
   async load() {

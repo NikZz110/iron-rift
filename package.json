@@ -4,7 +4,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
- "scripts": {
+  "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
@@ -20,6 +20,7 @@
   "devDependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/oswald": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "concurrently": "^10.1.0",

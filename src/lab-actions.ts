@@ -1,6 +1,7 @@
 import type { Solid } from './layout'
 import type { Motion } from './motion'
 import { pitcherBed, sampler, controlChair, switchboard, analyzer, centrifuge, pods, consolePosition, reader, specimen } from './underground-plan'
+import { t } from './i18n'
 
 type Point = { x: number; z: number }
 export class LabActions {
@@ -106,25 +107,25 @@ export class LabActions {
 
   hint(p: Point, yaw = 0) {
     if (this.facingReader(p, yaw)) {
-      if (!this.memory) return 'E  ·  Project memory'
-      return this.memory === 3 ? 'E  ·  End projection' : 'E  ·  Next memory'
+      if (!this.memory) return t('lab.projectMemory')
+      return this.memory === 3 ? t('lab.endProjection') : t('lab.nextMemory')
     }
     if (this.facingLift(p, yaw))
-      return this.sent ? 'E  ·  Recall specimen' : 'E  ·  Send specimen'
+      return this.sent ? t('lab.recallSpecimen') : t('lab.sendSpecimen')
     if (this.facingAnalyzer(p, yaw))
-      return this.scanning ? 'E  ·  Stop scan' : 'E  ·  Scan incubator'
+      return this.scanning ? t('lab.stopScan') : t('lab.scanIncubator')
     if (this.facingCentrifuge(p, yaw))
-      return this.spinning ? 'E  ·  Stop centrifuge' : 'E  ·  Start centrifuge'
+      return this.spinning ? t('lab.stopCentrifuge') : t('lab.startCentrifuge')
     if (this.facingPlant(p, yaw))
-      return this.growing ? 'E  ·  Turn off grow lamp' : 'E  ·  Turn on grow lamp'
+      return this.growing ? t('lab.growLampOff') : t('lab.growLampOn')
     if (this.facingSampler(p, yaw))
-      return this.sampling ? 'E  ·  Retract sampling probe' : 'E  ·  Lower sampling probe'
+      return this.sampling ? t('lab.retractProbe') : t('lab.lowerProbe')
     if (this.facingBoard(p, yaw))
-      return this.guiding ? 'E  ·  Turn off guide lights' : 'E  ·  Light route to main lab'
+      return this.guiding ? t('lab.guideLightsOff') : t('lab.guideLightsOn')
     if (this.facingChair(p, yaw))
-      return this.projecting ? 'E  ·  Hide projection' : 'E  ·  Project network'
+      return this.projecting ? t('lab.hideProjection') : t('lab.projectNetwork')
     if (!this.nearPhoenix(p)) return ''
-    return this.raised ? 'E  ·  Stow Phoenix tanks' : 'E  ·  Raise Phoenix tanks'
+    return this.raised ? t('lab.stowTanks') : t('lab.raiseTanks')
   }
 
   togglePhoenix() {

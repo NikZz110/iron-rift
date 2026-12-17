@@ -5,7 +5,7 @@ import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { underground } from './underground'
 import { LabActions } from './lab-actions'
-import { type Room } from './layout'
+import { spawn, type Room } from './layout'
 import { Pair, Passage, Portals, exits, placement } from './portals'
 import { PortalTransit } from './portal-transit'
 import { PortalView } from './portal-view'
@@ -16,6 +16,17 @@ import { Motion, dt, eyeOffset } from './motion'
 import type { Mixer } from './audio'
 import { touchControls } from './touch'
 import { Soundscape } from './soundscape'
+import { applyTranslations, getLocale, setLocale, t } from './i18n'
+import {
+  canSaveGame,
+  getLatestSave,
+  isBossFightActive,
+  loadGame,
+  saveGame,
+  setBossFightActive,
+  type SaveData,
+  type SaveSlotId,
+} from './save'
 
 const canvas = document.querySelector('canvas')!
 const menu = document.querySelector('main')!
@@ -35,12 +46,20 @@ export async function main(audio: Mixer) {
   const portals = new Portals(seed, delay)
   const notice = document.querySelector<HTMLElement>('#notice')!
   let until = 0
+  const NOTICE_TIME = {
+    default: 4, // помилки та звичайні підказки
+    quick: 2.5, // звук, збереження й перемикання світла
+    hint: 6,    // підказки зв’язку порталів та огляду
+    intro: 7,   // стартова підказка керування
+  }
   let ending: { pair: Pair; start: number } | undefined
   // During the one interpolation interval spanning a crossing, keep rendering
   // the source side until the eye (not just the physics body) crosses.
   let crossing: Passage | undefined
   let transfers = 0
   let started = false
+  let autosaveTimer = 0
+  const AUTOSAVE_INTERVAL = 120
   const renderer = new T.WebGLRenderer({ canvas, antialias: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -99,6 +118,166 @@ export async function main(audio: Mixer) {
     time = 0
   const prev = new T.Vector3().copy(sim.position)
   const curr = prev.clone()
+
+  function syncBodyRefs() {
+    prev.copy(sim.position)
+    curr.copy(sim.position)
+    camera.position.copy(curr)
+    camera.position.y += eyeOffset
+    camera.rotation.set(pitch, yaw, 0, 'YXZ')
+    redraw = true
+  }
+
+  function snapshot() {
+    return {
+      room,
+      position: { x: curr.x, y: curr.y, z: curr.z },
+      yaw,
+      pitch,
+      transfers,
+    }
+  }
+
+  function performSave(slot: SaveSlotId, silentIfBlocked = false): boolean {
+    if (!canSaveGame(slot)) {
+      if (!silentIfBlocked) {
+        audio.cue('deny', 0.27)
+        tell(t('notice.bossSaveBlocked'), NOTICE_TIME.default)
+      }
+      return false
+    }
+    const saved = saveGame(slot, snapshot())
+    if (!saved) return false
+    autosaveTimer = 0
+    refreshMenuButtons()
+    return true
+  }
+
+  function saveManual(slot: Exclude<SaveSlotId, 'auto'>) {
+    if (performSave(slot)) {
+      audio.cue('click', 0.22)
+      tell(t('notice.saved'), NOTICE_TIME.quick)
+    }
+  }
+
+  function autosave() {
+    if (performSave('auto', true)) {
+      tell(t('notice.autosaved'), NOTICE_TIME.quick)
+    }
+  }
+
+  function applySaveData(data: SaveData) {
+    setBossFightActive(false)
+    portals.close()
+    portals.active = undefined
+    crossing = undefined
+    ending = undefined
+    room = data.room
+    sim = worlds[room]
+    sim.teleport(data.position, true)
+    yaw = data.yaw
+    pitch = T.MathUtils.clamp(data.pitch, -1.54, 1.54)
+    transfers = data.transfers
+    autosaveTimer = 0
+    syncBodyRefs()
+  }
+
+  function loadFromSlot(slot: SaveSlotId): boolean {
+    const data = loadGame(slot)
+    if (!data) {
+      audio.cue('deny', 0.27)
+      tell(t('notice.noSaveInSlot'), NOTICE_TIME.default)
+      return false
+    }
+    applySaveData(data)
+    tell(t('notice.loaded'), NOTICE_TIME.quick)
+    return true
+  }
+
+  function startNewRun() {
+    setBossFightActive(false)
+    portals.close()
+    portals.active = undefined
+    crossing = undefined
+    ending = undefined
+    room = 'garage'
+    sim = worlds.garage
+    sim.teleport({ x: spawn.x, y: spawn.y + 0.915, z: spawn.z }, true)
+    for (let i = 0; i < 3 && !sim.grounded; i++)
+      sim.step({ forward: 0, right: 0, yaw: 0, sprint: false, jump: false })
+    yaw = 0.88
+    pitch = -0.185
+    transfers = 0
+    autosaveTimer = 0
+    syncBodyRefs()
+  }
+
+  // UI кнопок збережень/мови у меню та на паузі
+  const actionsRow = menu.querySelector('.actions')!
+  const menuExtra = document.createElement('div')
+  menuExtra.style.display = 'flex'
+  menuExtra.style.flexWrap = 'wrap'
+  menuExtra.style.gap = '8px'
+  menuExtra.style.marginTop = '12px'
+
+  const makeBtn = (i18nKey: Parameters<typeof t>[0], onClick: () => void) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.dataset.i18n = i18nKey
+    btn.textContent = t(i18nKey)
+    btn.style.padding = '10px 14px'
+    btn.style.fontSize = '12px'
+    btn.style.gap = '10px'
+    btn.onclick = onClick
+    menuExtra.appendChild(btn)
+    return btn
+  }
+
+  const langBtn = makeBtn('menu.langToggle', () => {
+    setLocale(getLocale() === 'uk' ? 'en' : 'uk')
+    applyTranslations()
+    refreshMenuButtons()
+  })
+  const save1Btn = makeBtn('menu.saveSlot1', () => saveManual('slot1'))
+  const save2Btn = makeBtn('menu.saveSlot2', () => saveManual('slot2'))
+  const save3Btn = makeBtn('menu.saveSlot3', () => saveManual('slot3'))
+  const loadAutoBtn = makeBtn('menu.loadAuto', () => {
+    if (loadFromSlot('auto')) void enterGame()
+  })
+  const load1Btn = makeBtn('menu.loadSlot1', () => {
+    if (loadFromSlot('slot1')) void enterGame()
+  })
+  const load2Btn = makeBtn('menu.loadSlot2', () => {
+    if (loadFromSlot('slot2')) void enterGame()
+  })
+  const load3Btn = makeBtn('menu.loadSlot3', () => {
+    if (loadFromSlot('slot3')) void enterGame()
+  })
+
+  actionsRow.parentElement!.insertBefore(menuExtra, actionsRow.nextSibling)
+
+  function refreshMenuButtons() {
+    const blocked = isBossFightActive()
+    save1Btn.disabled = blocked
+    save2Btn.disabled = blocked
+    save3Btn.disabled = blocked
+    loadAutoBtn.disabled = !loadGame('auto')
+    load1Btn.disabled = !loadGame('slot1')
+    load2Btn.disabled = !loadGame('slot2')
+    load3Btn.disabled = !loadGame('slot3')
+    langBtn.textContent = getLocale() === 'uk' ? 'Мова: УКР' : 'Lang: EN'
+  }
+  refreshMenuButtons()
+
+  // Expose minimal boss-fight hook for future boss modules.
+  ;(window as unknown as { __ironBandBossSave?: (active: boolean) => void }).__ironBandBossSave = (
+    active: boolean,
+  ) => {
+    setBossFightActive(active)
+    refreshMenuButtons()
+    if (!active) autosave()
+  }
+
   const portrait = matchMedia('(orientation: portrait)')
   const touch = touchControls({
     look,
@@ -113,7 +292,7 @@ export async function main(audio: Mixer) {
     inspect: () => {
       if (touch.inspecting) {
         audio.cue('draw', 0.13, 1.14)
-        tell('Swipe to turn the item · Tap Inspect to finish', 3)
+        tell(t('notice.touchInspect'), NOTICE_TIME.hint)
       } else until = 0
     },
     light,
@@ -134,15 +313,20 @@ export async function main(audio: Mixer) {
     jump = false
     menu.hidden = false
     aim.hidden = true
-    menu.querySelector('h1')!.textContent = 'PAUSED'
-    play.querySelector('span')!.textContent = 'Resume'
+    const heading = menu.querySelector('h1')!
+    heading.dataset.i18n = 'menu.paused'
+    heading.textContent = t('menu.paused')
+    const playLabel = play.querySelector('span')!
+    playLabel.dataset.i18n = 'menu.resume'
+    playLabel.textContent = t('menu.resume')
+    refreshMenuButtons()
     if (document.pointerLockElement === canvas) document.exitPointerLock()
   }
   function lockError() {
     audio.play(false)
-    status.textContent = 'Mouse capture failed. Click again or open in a desktop browser.'
+    status.textContent = t('error.pointerLock')
   }
-  play.onclick = async () => {
+  async function enterGame() {
     const touchMode = document.documentElement.classList.contains('touch')
     if (touchMode && portrait.matches) return
     status.textContent = ''
@@ -159,6 +343,16 @@ export async function main(audio: Mixer) {
       lockError()
     }
   }
+  play.onclick = () => {
+    if (!started && getLatestSave()) {
+      // На першому старті, якщо є збереження, підтягуємо останнє; інакше стартуємо нову гру.
+      const latest = getLatestSave()
+      if (latest) applySaveData(latest)
+    } else if (!started) {
+      startNewRun()
+    }
+    void enterGame()
+  }
   document.addEventListener('pointerlockerror', lockError)
   document.addEventListener('pointerlockchange', () => {
     if (touch.active) return
@@ -171,8 +365,7 @@ export async function main(audio: Mixer) {
     if (!started) {
       started = true
       audio.cue('draw', 0.26)
-      tell(touch.active ? 'Aim at a clear wall and tap Portal to visit the lab'
-        : 'Left click a clear wall to visit the lab  ·  Right click to link  ·  R to clear', 3)
+      tell(touch.active ? t('notice.startTouch') : t('notice.startDesktop'), NOTICE_TIME.intro)
     }
     previousTime = performance.now()
     menu.hidden = true
@@ -199,19 +392,19 @@ export async function main(audio: Mixer) {
   }
   function light() {
     audio.cue('click', 0.22)
-    tell(art.cycle(), 0.9)
+    tell(art.cycle(), NOTICE_TIME.quick)
   }
   function use() {
     art.interrupt()
     if (room === 'lab') {
-      if (!lab.use(curr, yaw)) return reject('Face a nearby lab control')
+      if (!lab.use(curr, yaw)) return reject(t('notice.faceLabControl'))
       until = 0
     } else if (!house.use(camera) && !art.inspect(time, camera.position))
       reject(camera.position.x > 3.4 && camera.position.z < 0
-        ? 'Look at a nearby object to interact' : 'Move closer to the workbench')
+        ? t('notice.lookObject') : t('notice.closerWorkbench'))
   }
 
-  audio.onMute = message => tell(message, 1)
+  audio.onMute = message => tell(message, NOTICE_TIME.quick)
   window.addEventListener('keydown', (e) => {
     if (e.code === 'F3' && !play.disabled) {
       e.preventDefault()
@@ -220,6 +413,11 @@ export async function main(audio: Mixer) {
         debug.hidden = !debug.hidden
         lines.visible = !debug.hidden
       }
+    }
+    if (e.code === 'F5' && started && !e.repeat) {
+      e.preventDefault()
+      saveManual('slot1')
+      return
     }
     if (!playing) return
     if (e.code === 'Escape') {
@@ -246,7 +444,7 @@ export async function main(audio: Mixer) {
     }
   }
   window.addEventListener('keyup', (e) => keys.delete(e.code))
-  function tell(message: string, seconds = 1.5) {
+  function tell(message: string, seconds = NOTICE_TIME.default) {
     notice.textContent = message
     until = time + seconds
   }
@@ -275,16 +473,15 @@ export async function main(audio: Mixer) {
       return
     }
     const site = aimAt()
-    if (!site) return reject('Aim at a clear wall')
+    if (!site) return reject(t('notice.aimClearWall'))
     const issue = portals.request(site, time, button)
     if (issue) return reject(issue)
     audio.cue('launch', 0.62, (button === 'right' ? 1.16 : 0.97) + Math.random() * 0.06)
     if (!portals.pending) audio.cue('signal', 0.32, 1.22, site.origin)
     ending = undefined
     art.trigger(time)
-    if (!portals.pending) tell(touch.active ? 'Aim elsewhere and tap Portal to finish the link'
-      : 'Left click another spot to complete the link', 3)
-    else if (!portals.forming(room, time).length) tell('Retuning portal…', Math.min(delay, 10))
+    if (!portals.pending) tell(touch.active ? t('notice.linkTouch') : t('notice.linkDesktop'), NOTICE_TIME.hint)
+    else if (!portals.forming(room, time).length) tell(t('notice.retuningPortal'), Math.min(delay, 10))
     else until = 0
   }
   const down = (key: string) => Number(keys.has(key))
@@ -339,10 +536,18 @@ export async function main(audio: Mixer) {
           transfers++
           ending = undefined
           until = 0
+          autosave()
         }
         art.routine.step(dt, room, yaw, view, portals.active)
         time += dt
         lag -= dt
+        if (!isBossFightActive()) {
+          autosaveTimer += dt
+          if (autosaveTimer >= AUTOSAVE_INTERVAL) {
+            autosaveTimer = 0
+            autosave()
+          }
+        }
       }
     }
     camera.position.lerpVectors(prev, curr, lag / dt)
@@ -410,7 +615,7 @@ export async function main(audio: Mixer) {
     let hint = playing && time >= until
       ? (room === 'garage' ? house.hint(camera) : lab.hint(curr, yaw))
       : ''
-    if (touch.active && hint) hint = hint.replace(/^E\s+(?:·\s+)?/, 'Use · ')
+    if (touch.active && hint) hint = hint.replace(/^E\s+(?:·\s+)?/, t('touch.usePrefix'))
     if (hint && notice.textContent !== hint) notice.textContent = hint
     notice.hidden = !playing || (time >= until && !hint)
     if (!debug.hidden) {
