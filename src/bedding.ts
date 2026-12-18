@@ -6,9 +6,9 @@ import { texture, type Workshop } from './workshop'
 
 type Bedroom = keyof typeof beds
 const styles = {
-  parents: { angle: -Math.PI / 2, frame: '#986139', sheet: '#ebd4b5', hem: '#86a965', edge: '#998364' },
-  summer: { angle: Math.PI / 2, frame: '#ac5653', sheet: '#f7a7b3', hem: '#e27d8a', edge: '#ba7687' },
-  morty: { angle: 0, frame: '#a94c41', sheet: '#d0cbb1', hem: '#b4b198', edge: '#8d8978' },
+  parents: { angle: -Math.PI / 2, frame: '#8a5834', sheet: '#204d61', hem: '#ffd60a', edge: '#142f3b' },
+  summer: { angle: Math.PI / 2, frame: '#8c5a35', sheet: '#787439', hem: '#2f3542', edge: '#464420' },
+  morty: { angle: 0, frame: '#2a2f3d', sheet: '#235a70', hem: '#ff2e97', edge: '#153745' },
 }
 
 // Build in mattress coordinates, with the head at -Z. All stitches and
@@ -87,7 +87,7 @@ export function makeBed(shop: Workshop, room: Bedroom) {
           [0.034, 1.505],
           [0, 1.54],
         ],
-        '#875734',
+        '#4a3329',
       )
       for (const y of [1.207, 1.259])
         lathe(
@@ -99,7 +99,7 @@ export function makeBed(shop: Workshop, room: Bedroom) {
             [0.068, y + 0.012],
             [0.048, y + 0.012],
           ],
-          '#603729',
+          '#292023',
         )
     } else soft(u, 1.233, head, 0.129, 0.148, 0.122, 0.023, frame)
   }
@@ -136,7 +136,7 @@ export function makeBed(shop: Workshop, room: Bedroom) {
       shape.quadraticCurveTo(a * 0.57, 1.389 - inset, a, 1.111 - inset)
       shape.lineTo(a, 0.325)
       shape.closePath()
-      panel(shape, inset ? '#a69958' : frame, inset ? 0.014 : 0.071, inset ? 0.036 : -0.035)
+      panel(shape, inset ? '#2f3442' : frame, inset ? 0.014 : 0.071, inset ? 0.036 : -0.035)
     }
   } else if (room === 'summer') {
     const shape = new T.Shape()
@@ -148,7 +148,7 @@ export function makeBed(shop: Workshop, room: Bedroom) {
     panel(shape, frame, 0.081, -0.04)
     for (const s of [-1, 0, 1]) {
       const p = point(s * 0.056, 1.258 + 0.019 * (1 - Math.abs(s)), head + 0.052)
-      shop.oval(p.x, p.y, p.z, 0.019, 0.036, 0.042, '#d58b7a')
+      shop.oval(p.x, p.y, p.z, 0.019, 0.036, 0.042, '#5a2b38')
     }
   } else {
     soft(0, 0.808, head, width - 0.098, 0.645, 0.075, 0.016, frame)
@@ -249,14 +249,14 @@ export function makeBed(shop: Workshop, room: Bedroom) {
   }
   quilt(rings, sheet, true)
   if (room === 'morty') {
-    // Both woven stripes follow the pleats all the way around the bed.
+    // Dark woven stripes follow the pleats all the way around the bed.
     let row = lower
-    for (const [y, color] of [[0.189, '#426387'], [0.175, sheet], [0.148, '#426387'], [0.116, hem]] as const) {
+    for (const [y, color] of [[0.189, '#192232'], [0.175, sheet], [0.148, '#192232'], [0.116, hem]] as const) {
       const next = ring(1.029, y, 1)
       quilt([row, next], color)
       row = next
     }
-    // Bend the comic and the paper block underneath over the same ripples.
+    // Bend the Iron M1LF tour booklet over the same ripples.
     function drape(g: T.BufferGeometry) {
       g.rotateY(-0.31).translate(0.083, 0.64, 0.505)
       const p = g.getAttribute('position')
@@ -268,9 +268,9 @@ export function makeBed(shop: Workshop, room: Bedroom) {
       g.computeVertexNormals()
       return g
     }
-    part(drape(new T.BoxGeometry(0.241, 0.017, 0.32, 12, 1, 16)), '#ffebc5')
+    part(drape(new T.BoxGeometry(0.241, 0.017, 0.32, 12, 1, 16)), '#222530')
     const cover = new T.PlaneGeometry(0.246, 0.324, 12, 16).rotateX(-Math.PI / 2).translate(0, 0.01, 0)
-    shop.textured(drape(cover).applyMatrix4(base), printTexture('orbitComic', 320, 400))
+    shop.textured(drape(cover).applyMatrix4(base), printTexture('ironTour', 320, 400))
   } else quilt([lower, ring(1.029, 0.116, 1)], hem)
   // Short, broken crease marks following the actual mesh.
   for (const i of [64, 83, 98, 125, 133, 156, 169, 193, 217]) {
@@ -353,82 +353,60 @@ export function makeBed(shop: Workshop, room: Bedroom) {
   }
   if (room === 'parents') {
     for (const s of [-1, 1]) {
-      pillow(s * 0.439, 0.773, head + 0.173, 0.85, 0.523, 0.147, '#79723c', '#514333', 0.274, -s * 0.071)
-      pillow(s * 0.411, 0.738, head + 0.338, 0.731, 0.427, 0.141, '#c6c56a', '#888337', 0.31, s * 0.072)
+      pillow(s * 0.439, 0.773, head + 0.173, 0.85, 0.523, 0.147, '#1d3b4a', '#112530', 0.274, -s * 0.071)
+      pillow(s * 0.411, 0.738, head + 0.338, 0.731, 0.427, 0.141, '#ffd60a', '#b59400', 0.31, s * 0.072)
     }
-    pillow(0, 0.795, head + 0.547, 0.813, 0.356, 0.105, '#495b31', '#d2a351', 0.25, 0, true)
+    pillow(0, 0.795, head + 0.547, 0.813, 0.356, 0.105, '#2b3240', '#00f5d4', 0.25, 0, false)
   } else if (room === 'summer') {
-    pillow(0, 0.685, head + 0.269, 1.11, 0.545, 0.137, '#ffe0dc', '#c98c89', 0.966, -0.04)
-    pillow(0.022, 0.856, head + 0.28, 0.803, 0.446, 0.113, '#f8d678', '#b28b4d', 1.18, 0.06)
+    pillow(0, 0.685, head + 0.269, 1.11, 0.545, 0.137, '#343b47', '#212630', 0.966, -0.04)
+    pillow(0.022, 0.856, head + 0.28, 0.803, 0.446, 0.113, '#e0b72d', '#8c6f12', 1.18, 0.06)
   } else {
-    pillow(0.057, 0.694, head + 0.277, 0.91, 0.505, 0.127, '#b4d4de', '#6992aa', 0.992, -0.093)
-    pillow(-0.054, 0.844, head + 0.326, 0.832, 0.619, 0.13, '#c7e6f4', '#7194aa', 0.388, 0.101)
+    pillow(0.057, 0.694, head + 0.277, 0.91, 0.505, 0.127, '#00b8a9', '#007a70', 0.992, -0.093)
+    pillow(-0.054, 0.844, head + 0.326, 0.832, 0.619, 0.13, '#c9347c', '#7a1c4a', 0.388, 0.101)
   }
 }
 
-function diamonds(cream: string) {
+function diamonds(baseColor: string) {
   const map = texture(256, 256, c => {
-    c.fillStyle = cream
+    c.fillStyle = baseColor
     c.fillRect(0, 0, 256, 256)
     const seam = new Path2D('M0 128L128 0L256 128L128 256Z')
     c.lineWidth = 3
-    c.strokeStyle = '#b4845d'
+    c.strokeStyle = '#181c26'
     c.stroke(seam)
     c.translate(0, 3)
-    c.strokeStyle = '#fff4da'
+    c.strokeStyle = '#3a4154'
     c.stroke(seam)
     c.translate(0, -3)
     for (const [x, y] of [[0, 128], [128, 0], [256, 128], [128, 256]]) {
-      c.fillStyle = '#be7d39'
+      c.fillStyle = '#1d212c'
       c.beginPath()
-      c.arc(x, y, 7, 0, Math.PI * 2)
+      c.arc(x, y, 6, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = '#f9d782'
-      c.fillRect(x - 4, y - 4, 6, 6)
+      c.fillStyle = '#6c748a'
+      c.fillRect(x - 2, y - 2, 4, 4)
     }
   })
   map.wrapS = map.wrapT = T.RepeatWrapping
   return map
 }
 
-function daisyPrint(pink: string) {
+function daisyPrint(baseColor: string) {
+  // Quilted dark rock loft weave (replacing the pink daisy print).
   const map = texture(256, 256, c => {
-    c.fillStyle = pink
+    c.fillStyle = baseColor
     c.fillRect(0, 0, 256, 256)
     const stitches = new Path2D('M0 0L256 256M0 256L256 0')
-    c.strokeStyle = '#ac505e55'
-    c.lineWidth = 2
+    c.strokeStyle = '#29121b99'
+    c.lineWidth = 2.5
     c.stroke(stitches)
-    c.strokeStyle = '#fff8d566'
+    c.strokeStyle = '#6e374a55'
     c.translate(0, 2)
     c.stroke(stitches)
     c.translate(0, -2)
-    c.lineWidth = 1
-    for (const [x, y, size] of [[61, 70, 1], [191, 181, 0.77]]) {
-      c.save()
-      c.translate(x, y)
-      c.scale(size, size)
-      for (let i = 0; i < 7; i++) {
-        c.rotate(Math.PI * 2 / 7)
-        c.beginPath()
-        c.ellipse(17, 0, 15, 7.5, 0, 0, Math.PI * 2)
-        c.fillStyle = '#ffefdf'
-        c.fill()
-        c.strokeStyle = '#dd8d99'
-        c.stroke()
-      }
-      c.beginPath()
-      c.arc(0, 0, 9, 0, Math.PI * 2)
-      c.fillStyle = '#f6b451'
-      c.fill()
-      c.restore()
-    }
-    c.fillStyle = '#df90a6'
-    for (const [x, y] of [[195, 59], [65, 201]]) {
-      c.beginPath()
-      c.arc(x, y, 4, 0, Math.PI * 2)
-      c.fill()
-    }
+    c.strokeStyle = '#3a1a2666'
+    c.lineWidth = 1.5
+    c.strokeRect(32, 32, 192, 192)
   })
   map.wrapS = map.wrapT = T.RepeatWrapping
   return map

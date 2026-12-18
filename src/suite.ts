@@ -6,11 +6,11 @@ import { makeBed } from './bedding'
 import { painting } from './gallery'
 import { suiteDetails } from './suite-details'
 
-const oak = '#b67a46',
-  cocoa = '#794332',
-  brass = '#d7a640',
-  cream = '#fff2ca',
-  charcoal = '#323236'
+const oak = '#a46c3e',
+  cocoa = '#633f28',
+  brass = '#ffd60a',
+  cream = '#d8dce4',
+  charcoal = '#232730'
 const tau = 2 * Math.PI
 
 function shade(shop: Workshop, x: number, y: number, z: number, r: number, h: number, red = false) {
@@ -55,15 +55,19 @@ function shade(shop: Workshop, x: number, y: number, z: number, r: number, h: nu
 
 function bedside(shop: Workshop) {
   const { box, oval, cylinder, part, wire } = shop
+  // Warm timber acoustic slats behind AnatoliK's petrol-blue headboard & cyber-yellow accent strip.
+  for (let i = 0; i < 9; i++)
+    box(25.92, 1.48, -6.12 + i * 0.275, 0.032, 2.15, 0.12, i % 2 ? '#a46c3e' : '#85532f')
+  shop.light(25.9, 2.58, -5.02, 0.03, 0.035, 2.35, '#ffd60a')
   for (const [x, , z, w, , d] of nightstands) {
-    box(x, 0.305, z, w - 0.051, 0.569, d - 0.041, '#935634')
-    box(x, 0.59, z, w, 0.071, d, '#d79848')
-    box(x, 0.632, z, w + 0.017, 0.024, d + 0.024, '#f1d26d')
+    box(x, 0.305, z, w - 0.051, 0.569, d - 0.041, '#784c2e')
+    box(x, 0.59, z, w, 0.071, d, '#a46c3e')
+    box(x, 0.632, z, w + 0.017, 0.024, d + 0.024, '#2b3240')
     for (const y of [0.179, 0.432]) {
-      box(x - 0.288, y, z, 0.049, 0.237, d - 0.081, '#dca266')
-      box(x - 0.316, y, z, 0.012, 0.194, d - 0.128, '#bf8148', 0, 0, false)
-      box(x - 0.323, y, z, 0.009, 0.176, d - 0.149, '#d39b61', 0, 0, false)
-      box(x - 0.333, y + 0.092, z, 0.015, 0.013, 0.147, cocoa, 0, 0, false)
+      box(x - 0.288, y, z, 0.049, 0.237, d - 0.081, '#8c5a37')
+      box(x - 0.316, y, z, 0.012, 0.194, d - 0.128, '#663f26', 0, 0, false)
+      box(x - 0.323, y, z, 0.009, 0.176, d - 0.149, '#9e683e', 0, 0, false)
+      box(x - 0.333, y + 0.092, z, 0.015, 0.013, 0.147, brass, 0, 0, false)
     }
     const profile = [
       [0, 0],
@@ -80,7 +84,7 @@ function bedside(shop: Workshop) {
         profile.map(([r, y]) => new T.Vector2(r, y)),
         28,
       ),
-      '#b7631e',
+      '#242732',
       new T.Matrix4().setPosition(x, 0.649, z),
     )
     cylinder(x, 0.979, z, 0.041, 0.04, brass)
@@ -100,10 +104,10 @@ function bedside(shop: Workshop) {
   const mirror = texture(384, 512, (c) => {
     c.translate(192, 256)
     for (const [r, color] of [
-      [180, '#603622'],
-      [172, '#be864d'],
-      [156, '#684331'],
-      [150, '#d6c496'],
+      [180, '#22242d'],
+      [172, '#695138'],
+      [156, '#2b2833'],
+      [150, '#7c8599'],
     ] as const) {
       c.fillStyle = color
       c.beginPath()
@@ -124,11 +128,11 @@ function bedside(shop: Workshop) {
   })
   oval(25.903, 1.956, -5.02, 0.034, 0.427, 0.309, cocoa)
   shop.decal(25.86, 1.956, -5.02, 0.672, 0.905, -Math.PI / 2, mirror)
-  painting(shop, 25.906, 1.873, -3.921, 0.292, 0.386, -Math.PI / 2, 'mustard', 'rose')
-  painting(shop, 25.906, 1.752, -3.474, 0.292, 0.386, -Math.PI / 2, 'pony', 'rose')
-  painting(shop, 25.906, 1.91, -3.025, 0.292, 0.386, -Math.PI / 2, 'daisies', 'crimson')
+  painting(shop, 25.906, 1.873, -3.921, 0.292, 0.386, -Math.PI / 2, 'motorfest', 'charcoal')
+  painting(shop, 25.906, 1.752, -3.474, 0.292, 0.386, -Math.PI / 2, 'kistaSq', 'charcoal')
+  painting(shop, 25.906, 1.91, -3.025, 0.292, 0.386, -Math.PI / 2, 'frogLive', 'charcoal')
 
-  // A low upholstered stool with six domed sections and brass-capped feet.
+  // Low dark leather bench with six domed sections and brass-capped feet.
   const [x, , z, w, , d] = bench
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -138,7 +142,7 @@ function bedside(shop: Workshop) {
       oval(u, 0.046, v, 0.029, 0.03, 0.029, brass)
     }
   box(x, 0.243, z, w - 0.04, 0.052, d - 0.025, cocoa)
-  part(new RoundedBoxGeometry(w, 0.179, d, 3, 0.046), '#899044', new T.Matrix4().setPosition(x, 0.335, z))
+  part(new RoundedBoxGeometry(w, 0.179, d, 3, 0.046), '#24252e', new T.Matrix4().setPosition(x, 0.335, z))
   // Compress the corners and crown the centre of each upholstered panel.
   const pad = new RoundedBoxGeometry(0.224, 0.118, 0.503, 4, 0.058)
   const pos = pad.getAttribute('position')
@@ -153,9 +157,9 @@ function bedside(shop: Workshop) {
     for (const b of [-1, 0, 1]) {
       const u = x + a * 0.111,
         v = z + b * 0.505
-      part(pad, '#adb24b', new T.Matrix4().setPosition(u, 0.437, v))
+      part(pad, '#31323e', new T.Matrix4().setPosition(u, 0.437, v))
     }
-  for (const b of [-1, 1]) oval(x, 0.438, z + b * 0.252, 0.018, 0.016, 0.018, '#9b9a36')
+  for (const b of [-1, 1]) oval(x, 0.438, z + b * 0.252, 0.018, 0.016, 0.018, '#1a1b22')
 }
 
 function storage(shop: Workshop) {
@@ -165,22 +169,22 @@ function storage(shop: Workshop) {
   for (const [x, , z, width, , depth] of closets) {
     const face = z + depth / 2
     // Butt the sides against the back of the frame so only one finish covers each end.
-    box(x, 1.35, z - depth / 2 + 0.033, width - 2 * panel, 2.7, 0.06, '#72503b', 0, 0, false)
+    box(x, 1.35, z - depth / 2 + 0.033, width - 2 * panel, 2.7, 0.06, '#2b282d', 0, 0, false)
     for (const s of [-1, 1]) {
-      box(x + s * (width - panel) / 2, 1.35, z - frameDepth / 4, panel, 2.7, depth - frameDepth / 2, '#d39c5e')
+      box(x + s * (width - panel) / 2, 1.35, z - frameDepth / 4, panel, 2.7, depth - frameDepth / 2, '#43322c')
       box(x + s * (width - jamb) / 2, opening / 2, face, jamb, opening, frameDepth, oak)
     }
     const header = 2.7 - opening - rail
-    box(x, 2.7 - header / 2, face - 0.015, width, header, 0.072, '#f9dc91', 0, 0, false)
+    box(x, 2.7 - header / 2, face - 0.015, width, header, 0.072, '#3b404c', 0, 0, false)
     box(x, opening + rail / 2, face, width, rail, frameDepth, oak)
     box(x, 0.038, face - 0.056, width - 2 * jamb, 0.042, 0.144, oak)
     box(x, 1.784, z - 0.049, width - 0.073, 0.04, depth - 0.22, oak)
     cylinder(x, 1.644, z, 0.018, width - 0.085, brass, 0.018, 'x')
     for (let i = 0; i < 4; i++) {
       const u = x + (i - 1.5) * 0.449
-      box(u, 1.943, z + 0.105, 0.37, 0.276, 0.591, i ? '#976949' : '#406369')
-      box(u, 2.066, z + 0.105, 0.382, 0.046, 0.599, i ? cocoa : '#304f57')
-      box(u, 1.953, z + 0.406, 0.091, 0.042, 0.01, cream)
+      box(u, 1.943, z + 0.105, 0.37, 0.276, 0.591, i ? '#2f323e' : '#4a2632')
+      box(u, 2.066, z + 0.105, 0.382, 0.046, 0.599, i ? '#222530' : '#331922')
+      box(u, 1.953, z + 0.406, 0.091, 0.042, 0.01, brass)
     }
     for (let i = 0; i < 7; i++) {
       const u = x - width * 0.343 + i * width * 0.107 - (x === closets[0][0] ? 0.047 : 0)
@@ -203,7 +207,7 @@ function storage(shop: Workshop) {
         0.014,
         oak,
       )
-      const tint = ['#714159', '#628294', '#ad6555', '#504660', '#58817a', '#a96b71', '#99964d'][i]
+      const tint = ['#20222b', '#4d2331', '#283348', '#1b1d24', '#382a38', '#2e3440', '#442e2a'][i]
       const h = 0.68 + (i % 3) * 0.131
       shop.part(
         new RoundedBoxGeometry(0.113, h, 0.459, 2, 0.048),
@@ -213,7 +217,7 @@ function storage(shop: Workshop) {
       box(u, 1.193, z + 0.217, 0.113, 0.529, 0.109, tint, 0, -0.16)
       if (x === closets[0][0] && i >= 4) {
         box(u, 0.949, z + 0.258, 0.134, 0.092, 0.127, tint, 0, -0.16)
-        cylinder(u + 0.027, 0.949, z + 0.324, 0.012, 0.009, cream, 0.012, 'z')
+        cylinder(u + 0.027, 0.949, z + 0.324, 0.012, 0.009, brass, 0.012, 'z')
       }
     }
     // Leave one half open so the rail and garments are visible.
@@ -222,10 +226,10 @@ function storage(shop: Workshop) {
       const px = x + (side === 1 && !open ? 1 : -1) * width * 0.226
       const pz = face - 0.102 + side * 0.036
       const w = width * 0.459
-      box(px, 1.112, pz, w, 2.099, 0.054, '#d5af6c')
+      box(px, 1.112, pz, w, 2.099, 0.054, '#382b27')
       for (const y of [0.582, 1.645]) {
-        box(px, y, pz + 0.031, w - 0.096, 0.91, 0.014, '#a47947', 0, 0, false)
-        box(px, y, pz + 0.041, w - 0.124, 0.883, 0.014, '#d9b677', 0, 0, false)
+        box(px, y, pz + 0.031, w - 0.096, 0.91, 0.014, '#2a201e', 0, 0, false)
+        box(px, y, pz + 0.041, w - 0.124, 0.883, 0.014, '#44342f', 0, 0, false)
       }
       cylinder(
         px + (side === 1 && !open ? -1 : 1) * (w / 2 - 0.067),
@@ -246,7 +250,7 @@ function workstation(shop: Workshop) {
   const [x, , z, w, , d] = desks.parents
   box(x, 0.775, z, w, 0.074, d, oak)
   box(x, 0.671, z, w - 0.078, 0.151, d - 0.042, cocoa)
-  box(x - 0.559, 0.384, z, 0.41, 0.731, d - 0.062, '#884e2f')
+  box(x - 0.559, 0.384, z, 0.41, 0.731, d - 0.062, '#3c2924')
   box(x - 0.559, 0.362, z - 0.315, 0.353, 0.579, 0.027, oak)
   box(x + 0.718, 0.385, z, 0.071, 0.743, d - 0.052, cocoa)
   wire(
@@ -259,11 +263,11 @@ function workstation(shop: Workshop) {
     0.013,
     brass,
   )
-  // Monitor, stand, coiled lead and keyboard.
+  // Studio monitor, stand, coiled lead and dark keyboard.
   box(x, 0.83, z + 0.122, 0.412, 0.035, 0.231, charcoal)
-  box(x, 0.992, z + 0.137, 0.113, 0.324, 0.082, '#696158')
-  box(x, 1.262, z + 0.119, 0.804, 0.529, 0.076, '#574f49')
-  box(x, 1.265, z + 0.074, 0.787, 0.516, 0.025, '#aca692')
+  box(x, 0.992, z + 0.137, 0.113, 0.324, 0.082, '#2d313d')
+  box(x, 1.262, z + 0.119, 0.804, 0.529, 0.076, '#232630')
+  box(x, 1.265, z + 0.074, 0.787, 0.516, 0.025, '#191c24')
   shop.decal(
     x,
     1.273,
@@ -272,29 +276,75 @@ function workstation(shop: Workshop) {
     0.452,
     Math.PI,
     texture(512, 320, (c) => {
-      c.fillStyle = '#57888c'
+      // AnatoliK's Portal Reactor Engineering Schematic & System Diagnostics.
+      c.fillStyle = '#0d1620'
       c.fillRect(0, 0, 512, 320)
-      c.fillStyle = '#e3ece5'
-      c.fillRect(17, 19, 479, 276)
-      c.fillStyle = '#8bbbb2'
-      c.fillRect(17, 19, 479, 32)
-      c.fillStyle = '#294754'
-      c.font = 'bold 18px sans-serif'
-      c.fillText('WEEK', 27, 41)
-      c.font = 'bold 14px sans-serif'
-      for (const [i, day] of ['MON', 'TUE', 'WED', 'THU', 'FRI'].entries())
-        c.fillText(day, 116 + 77 * i, 41)
-      for (let j = 0; j < 6; j++)
-        for (let i = 0; i < 5; i++) {
-          c.fillStyle = (j + i) % 7 === 0 ? '#e7ae8f' : (j + i) % 5 === 0 ? '#a1cbdb' : '#ccdbce'
-          c.fillRect(97 + 77 * i, 64 + j * 37, 73, 33)
-          c.fillStyle = '#486066'
-          if (!i) c.fillText((9 + j) + ':00', 34, 85 + j * 37)
-          if ((i + j) % 5 === 0 || (i + j) % 7 === 0) {
-            c.fillRect(104 + 77 * i, 73 + j * 37, 47, 4)
-            c.fillRect(104 + 77 * i, 82 + j * 37, 28, 3)
-          }
-        }
+      c.strokeStyle = '#183847'
+      c.lineWidth = 1
+      for (let gx = 0; gx < 512; gx += 24) {
+        c.beginPath()
+        c.moveTo(gx, 0)
+        c.lineTo(gx, 320)
+        c.stroke()
+      }
+      for (let gy = 0; gy < 320; gy += 24) {
+        c.beginPath()
+        c.moveTo(0, gy)
+        c.lineTo(512, gy)
+        c.stroke()
+      }
+      c.fillStyle = '#142736'
+      c.fillRect(10, 10, 492, 36)
+      c.fillStyle = '#fcee09'
+      c.font = 'bold 18px monospace'
+      c.fillText('PORTAL REACTOR MK-IV · DIAG', 22, 34)
+      c.fillStyle = '#00f5d4'
+      c.fillText('BPS-01 OK', 392, 34)
+      // Left: Reactor core concentric rings & vector axes.
+      const rcx = 136, rcy = 178
+      for (const [rad, col, lw] of [[78, '#00f5d4', 3], [56, '#fcee09', 2], [34, '#ff9e3d', 3], [14, '#ff2e97', 4]] as const) {
+        c.strokeStyle = col
+        c.lineWidth = lw
+        c.beginPath()
+        c.arc(rcx, rcy, rad, 0, Math.PI * 2)
+        c.stroke()
+      }
+      c.strokeStyle = '#00f5d488'
+      c.lineWidth = 1.5
+      c.beginPath()
+      c.moveTo(rcx - 94, rcy)
+      c.lineTo(rcx + 94, rcy)
+      c.moveTo(rcx, rcy - 94)
+      c.lineTo(rcx, rcy + 94)
+      c.stroke()
+      // Right: Subsystem telemetry bars & harmonic phase curve.
+      const metrics = [
+        ['RIFT FLUX', 0.86, '#00f5d4'],
+        ['COIL TEMP', 0.62, '#fcee09'],
+        ['PHASE SYNC', 0.94, '#ff9e3d'],
+        ['CAP CHARGE', 0.78, '#ff2e97'],
+      ] as const
+      metrics.forEach(([label, pct, col], i) => {
+        const y = 68 + i * 38
+        c.fillStyle = '#c8e4ef'
+        c.font = 'bold 13px monospace'
+        c.fillText(label, 252, y)
+        c.fillStyle = '#172a38'
+        c.fillRect(252, y + 7, 232, 14)
+        c.fillStyle = col
+        c.fillRect(252, y + 7, Math.round(232 * pct), 14)
+      })
+      // Oscilloscope harmonic trace at bottom right.
+      c.strokeStyle = '#00f5d4'
+      c.lineWidth = 2.5
+      c.beginPath()
+      for (let px = 252; px <= 484; px += 4) {
+        const t = (px - 252) * 0.06
+        const py = 264 + Math.sin(t) * 18 * Math.cos(t * 0.35)
+        if (px === 252) c.moveTo(px, py)
+        else c.lineTo(px, py)
+      }
+      c.stroke()
     }),
   )
   wire(
@@ -306,12 +356,12 @@ function workstation(shop: Workshop) {
     0.012,
     charcoal,
   )
-  box(x, 0.832, z - 0.182, 0.473, 0.032, 0.151, '#514c49')
+  box(x, 0.832, z - 0.182, 0.473, 0.032, 0.151, '#232630')
   for (let i = 0; i < 13; i++)
     for (let j = 0; j < 4; j++)
-      box(x + 0.034 * (i - 6), 0.851, z - 0.229 + j * 0.032, 0.028, 0.011, 0.026, '#d0cfc2', 0, 0, false)
-  oval(x - 0.379, 0.837, z - 0.186, 0.047, 0.03, 0.073, '#e3dac2')
-  box(x - 0.59, 0.879, z + 0.139, 0.204, 0.132, 0.179, '#63865a')
+      box(x + 0.034 * (i - 6), 0.851, z - 0.229 + j * 0.032, 0.028, 0.011, 0.026, '#3b4152', 0, 0, false)
+  oval(x - 0.379, 0.837, z - 0.186, 0.047, 0.03, 0.073, '#2b2f3b')
+  box(x - 0.59, 0.879, z + 0.139, 0.204, 0.132, 0.179, '#2b303c')
   for (let i = 0; i < 5; i++)
     box(
       x - 0.591,
@@ -320,7 +370,7 @@ function workstation(shop: Workshop) {
       0.171,
       0.178,
       0.017,
-      i % 2 ? cream : '#b0ced0',
+      i % 2 ? '#4d2634' : '#353c4c',
       0.079 * i,
     )
   // Rolling chair with a central column and five casters.
@@ -346,7 +396,7 @@ function workstation(shop: Workshop) {
   ]) {
     shop.part(
       new RoundedBoxGeometry(0.501, ht, dep, 3, 0.073),
-      '#334841',
+      '#232630',
       new T.Matrix4().setPosition(a, y, b + v),
     )
   }
@@ -372,8 +422,8 @@ function workstation(shop: Workshop) {
 export function parentsSuite(shop: Workshop) {
   const { box, decal } = shop
   const inner = hallEnd + 0.08
-  box(22.52, 0.008, (inner - 2.68) / 2, 6.84, 0.016, -2.68 - inner, '#78aeaa', 0, 0, false)
-  // Pale oval rug beside the balcony.
+  box(22.52, 0.008, (inner - 2.68) / 2, 6.84, 0.016, -2.68 - inner, '#282d3a', 0, 0, false)
+  // Dark woven oval rug beside the balcony.
   const mat = decal(
     24.429,
     0.022,
@@ -382,11 +432,11 @@ export function parentsSuite(shop: Workshop) {
     0.782,
     0,
     texture(512, 256, (c) => {
-      c.fillStyle = '#ebd6a5'
+      c.fillStyle = '#2f2735'
       c.beginPath()
       c.ellipse(256, 128, 251, 119, 0, 0, tau)
       c.fill()
-      c.strokeStyle = '#97643d'
+      c.strokeStyle = '#6c3948'
       for (let i = 0; i < 18; i++) {
         c.beginPath()
         c.ellipse(256, 128, 251 - 13.5 * i, 119 - 6.4 * i, 0, 0, tau)
@@ -400,35 +450,35 @@ export function parentsSuite(shop: Workshop) {
   mat.depthWrite = true
   mat.alphaTest = 0.5
   box(23.64, 2.638, -7.4, 4.6, 0.114, 0.038, oak, 0, 0, false)
-  // Continue the bedroom finish over the shared stair wall.
-  box(19.103, 1.355, -6.77, 0.009, 2.71, 3.66, '#f9dc91', 0, 0, false)
+  // Continue the dark loft finish over the shared stair wall.
+  box(19.103, 1.355, -6.77, 0.009, 2.71, 3.66, '#3b404c', 0, 0, false)
   for (const [y, h] of [
     [0.076, 0.152],
     [2.64, 0.112],
   ])
-    box(19.121, y, -6.77, 0.042, h, 3.66, '#b7773f', 0, 0, false)
+    box(19.121, y, -6.77, 0.042, h, 3.66, '#3a2b27', 0, 0, false)
   makeBed(shop, 'parents')
   bedside(shop)
   storage(shop)
   workstation(shop)
-  painting(shop, 19.146, 1.673, -5.63, 1.157, 0.738, Math.PI / 2, 'mustangs', 'walnut')
+  painting(shop, 19.146, 1.673, -5.63, 1.157, 0.738, Math.PI / 2, 'kistaWide', 'charcoal')
   box(21.072, 1.472, -8.39, 0.393, 0.037, 0.23, oak)
-  painting(shop, 21.072, 1.663, -8.365, 0.264, 0.345, 0, 'wedding', 'pine')
+  painting(shop, 21.072, 1.663, -8.365, 0.264, 0.345, 0, 'gophop', 'charcoal')
   suiteDetails(shop)
 }
 
 export function elephantLamp(shop: Workshop) {
   const { box, cylinder, oval, wire } = shop
   const [x, , z, w, , d] = mortyStand
-  const turquoise = '#389db0'
+  const slate = '#2b303c'
   for (const s of [-1, 1]) {
-    box(x + s * 0.254, 0.295, z, 0.063, 0.52, d, turquoise)
-    for (const a of [-1, 1]) oval(x + s * 0.25, 0.055, z + a * 0.233, 0.056, 0.049, 0.056, turquoise)
+    box(x + s * 0.254, 0.295, z, 0.063, 0.52, d, slate)
+    for (const a of [-1, 1]) oval(x + s * 0.25, 0.055, z + a * 0.233, 0.056, 0.049, 0.056, slate)
   }
-  box(x, 0.563, z, w, 0.066, d + 0.024, '#4ab6c5')
-  box(x, 0.463, z, w - 0.083, 0.126, d, '#9b286a')
-  cylinder(x, 0.463, z + 0.305, 0.028, 0.052, turquoise, 0.028, 'z')
-  box(x, 0.117, z, w - 0.068, 0.046, d, turquoise)
+  box(x, 0.563, z, w, 0.066, d + 0.024, '#3a2b27')
+  box(x, 0.463, z, w - 0.083, 0.126, d, '#4b2432')
+  cylinder(x, 0.463, z + 0.305, 0.028, 0.052, brass, 0.028, 'z')
+  box(x, 0.117, z, w - 0.068, 0.046, d, slate)
   for (let i = 0; i < 3; i++)
     box(
       x + 0.034 * Math.sin(i),
@@ -437,15 +487,15 @@ export function elephantLamp(shop: Workshop) {
       0.357,
       0.041,
       0.263,
-      ['#585565', '#cf7498', '#5a805e'][i],
+      ['#2d3240', '#4f2735', '#2a3a44'][i],
     )
-  const ebony = '#46313a'
+  const ebony = '#26242e'
   for (const s of [-1, 1])
     for (const t of [-1, 1]) cylinder(x + s * 0.112, 0.682, z + t * 0.073, 0.034, 0.18, ebony, 0.048)
   oval(x, 0.789, z, 0.173, 0.12, 0.104, ebony)
   oval(x - 0.153, 0.799, z, 0.083, 0.086, 0.092, ebony)
-  oval(x - 0.107, 0.81, z + 0.083, 0.063, 0.081, 0.028, '#624857')
-  oval(x - 0.185, 0.813, z + 0.067, 0.009, 0.01, 0.01, '#f2d289')
+  oval(x - 0.107, 0.81, z + 0.083, 0.063, 0.081, 0.028, '#383444')
+  oval(x - 0.185, 0.813, z + 0.067, 0.009, 0.01, 0.01, '#00f5d4')
   wire(
     [
       [x - 0.202, 0.802, z],

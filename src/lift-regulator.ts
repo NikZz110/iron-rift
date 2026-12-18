@@ -2,8 +2,9 @@ import * as T from 'three'
 import { kit, mount, pipe, type Kit } from './lab-kit'
 import { bezel } from './lab-instruments'
 import { lettering } from './control-lettering'
+import { texture } from './workshop'
 
-const ink = '#101b2c', slate = '#304860', ceramic = '#adc7d3', cyan = '+#6ceaff'
+const ink = '#171b24', slate = '#2b3240', ceramic = '#c8cdd6', cyan = '+#00f5d4'
 const half = Math.PI / 2
 
 // One instanced draw for the three seven-segment digits. Clockwise from
@@ -111,13 +112,43 @@ export function liftRegulator(station: T.Group, loader: Pick<T.TextureLoader, 'l
   }
   const updatePressure = pressure(panel)
   const updateSliders = indicators(panel, k)
-  // The printed warning is the only texture on the station.
+  // Procedural cyber-yellow warning plate instead of the legacy bite sign.
   k.box(0, 0.518, 0.009, 0.425, 0.433, 0.022, slate)
-  const map = loader.load('/artwork/specimen-lift.webp')
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 8
-  map.offset.set(0.006, 0.009)
-  map.repeat.set(0.488, 0.514)
+  let map: T.Texture
+  if (typeof document !== 'undefined') {
+    map = texture(256, 256, (c) => {
+      c.fillStyle = '#fcee09'
+      c.fillRect(0, 0, 256, 256)
+      c.strokeStyle = '#171b24'
+      c.lineWidth = 14
+      c.strokeRect(12, 12, 232, 232)
+      c.fillStyle = '#171b24'
+      c.fillRect(20, 20, 216, 46)
+      c.fillStyle = '#fcee09'
+      c.font = '900 26px monospace'
+      c.textAlign = 'center'
+      c.fillText('CAUTION', 128, 52)
+      // Lightning bolt emblem
+      c.fillStyle = '#171b24'
+      c.beginPath()
+      c.moveTo(140, 82)
+      c.lineTo(96, 142)
+      c.lineTo(126, 142)
+      c.lineTo(114, 194)
+      c.lineTo(162, 130)
+      c.lineTo(132, 130)
+      c.closePath()
+      c.fill()
+      c.font = 'bold 20px monospace'
+      c.fillText('RIFT LIFT · HV', 128, 224)
+    })
+  } else {
+    map = loader.load('/artwork/specimen-lift.webp')
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+    map.offset.set(0.006, 0.009)
+    map.repeat.set(0.488, 0.514)
+  }
   const print = new T.Mesh(new T.PlaneGeometry(0.394, 0.402), new T.MeshBasicMaterial({ map }))
   print.name = 'Bite warning'
   print.position.set(0, 0.518, 0.021)

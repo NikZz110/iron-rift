@@ -16,12 +16,46 @@ import { lab, utility } from './lab'
 
 function concrete(random: () => number) {
   return texture(1280, 1920, (c) => {
-    c.fillStyle = '#565a60'
+    // Bright industrial concrete floor with cyber-yellow safety markings.
+    c.fillStyle = '#8b929c'
     c.fillRect(0, 0, 1280, 1920)
-    for (let i = 0; i < 32000; i++) {
-      c.fillStyle = random() < 0.5 ? '#1a1d2122' : '#c8d6d214'
+    for (let i = 0; i < 28000; i++) {
+      c.fillStyle = random() < 0.5 ? '#262b331d' : '#eef4f81a'
       c.fillRect(random() * 1280, random() * 1920, random() * 4, random() * 3)
     }
+    // Expansion joints across the concrete bays.
+    c.strokeStyle = '#535a6670'
+    c.lineWidth = 4
+    c.strokeRect(18, 18, 1244, 1884)
+    c.beginPath()
+    c.moveTo(640, 18)
+    c.lineTo(640, 1902)
+    c.moveTo(18, 960)
+    c.lineTo(1262, 960)
+    c.stroke()
+    // Cyber-yellow & graphite technical safety border along workbench & rack aisles.
+    const hazard = (x: number, y: number, w: number, h: number) => {
+      c.save()
+      c.beginPath()
+      c.rect(x, y, w, h)
+      c.clip()
+      c.fillStyle = '#fcee09'
+      c.fillRect(x, y, w, h)
+      c.fillStyle = '#232730'
+      for (let d = -h; d < w + h; d += 34) {
+        c.beginPath()
+        c.moveTo(x + d, y)
+        c.lineTo(x + d + 17, y)
+        c.lineTo(x + d + 17 - h, y + h)
+        c.lineTo(x + d - h, y + h)
+        c.closePath()
+        c.fill()
+      }
+      c.restore()
+    }
+    hazard(204, 120, 26, 1340)
+    hazard(1022, 540, 26, 540)
+    hazard(120, 1848, 1040, 28)
     for (const [x, z, r] of [
       [0.23, 0.7, 0.175],
       [1.68, -2.61, 0.327],
@@ -40,8 +74,8 @@ function concrete(random: () => number) {
         c.lineTo(Math.cos(a) * radius * 1.41, Math.sin(a) * radius * 0.84)
       }
       c.closePath()
-      c.fillStyle = '#2c303666'
-      c.strokeStyle = '#1b1e2255'
+      c.fillStyle = '#4e556044'
+      c.strokeStyle = '#33394440'
       c.lineWidth = 2
       c.fill()
       c.stroke()
@@ -58,9 +92,9 @@ function concrete(random: () => number) {
       c.translate((x + 3.2) * 200, (z + 5.6) * 200)
       c.scale(w * 200, d * 200)
       const g = c.createRadialGradient(0, 0, 0, 0, 0, 1.45)
-      g.addColorStop(0, '#121418d4')
-      g.addColorStop(0.55, '#181b2060')
-      g.addColorStop(1, '#181b2000')
+      g.addColorStop(0, '#1e222ab0')
+      g.addColorStop(0.55, '#252a3448')
+      g.addColorStop(1, '#252a3400')
       c.fillStyle = g
       c.fillRect(-2, -2, 4, 4)
       c.restore()
@@ -69,39 +103,46 @@ function concrete(random: () => number) {
 }
 
 function facade(shop: Workshop) {
-  const { box, cylinder, wire } = shop
-  const graphite = '#3b404c',
-    wood = '#3a2d2b',
-    brick = '#5c383d'
+  const { box, cylinder, wire, light } = shop
+  const graphite = '#4d5566',
+    wood = '#8d5b3a',
+    brick = '#9c503e',
+    cyber = '#ffd60a'
   for (const s of [-1, 1]) {
     box(s * 2.94, 1.83, 4.198, 0.916, 1.84, 0.009, graphite)
     box(s * 2.94, 0.459, 4.198, 0.916, 0.918, 0.009, brick)
-    box(s * 2.482, 1.362, 4.109, 0.078, 2.724, 0.255, '#2f333d')
+    // Cyber-yellow garage frame jambs.
+    box(s * 2.482, 1.362, 4.109, 0.088, 2.724, 0.265, cyber)
     box(s * 1.841, 4.421, -0.8, 4.426, 0.174, 10.86, wood, -s * 0.566)
-    box(s * 1.841, 4.407, 4.663, 4.457, 0.162, 0.13, '#282022', -s * 0.566)
-    box(s * 2.405, 2.784, 1.88, 0.059, 0.089, 4.17, '#535863')
-    box(s * 2.392, 2.342, 4.282, 0.061, 1.062, 0.085, '#4a4f59', 0, 0.602)
+    box(s * 1.841, 4.407, 4.663, 4.457, 0.162, 0.13, '#333947', -s * 0.566)
+    box(s * 2.405, 2.784, 1.88, 0.059, 0.089, 4.17, '#5a6373')
+    box(s * 2.392, 2.342, 4.282, 0.061, 1.062, 0.085, '#525b6b', 0, 0.602)
+    // Thin vertical neon-turquoise side accent markers beside the garage bay.
+    light(s * 2.76, 1.84, 4.22, 0.045, 0.92, 0.035, '#00f5d4')
   }
+  // Thin neon-turquoise light bar above the garage opening + cyber-yellow header trim.
+  box(0, 2.78, 4.21, 5.12, 0.095, 0.09, cyber)
+  light(0, 2.92, 4.22, 5.18, 0.065, 0.055, '#00f5d4')
   // The return along the alley exposes the back gable.
   for (let i = 0; i < 13; i++)
     box(0, 3.387 + i * 0.164, -5.734, 6.69 - i * 0.512, 0.167, 0.124, graphite, 0, 0, false)
   box(0, 2.979, 4.178, 6.8, 0.565, 0.046, graphite)
   for (let i = 0; i < 13; i++) {
     const width = 6.8 - i * 0.528
-    box(0, 3.33 + i * 0.166, 4.081, width, 0.17, 0.212, i < 2 ? graphite : '#4a4345', 0, 0, i >= 2)
+    box(0, 3.33 + i * 0.166, 4.081, width, 0.17, 0.212, i < 2 ? graphite : wood, 0, 0, i >= 2)
     if (i > 1)
       for (let j = -5; j < 6; j++) {
         const x = j * 0.582 + (i % 2) * 0.291
         if (Math.abs(x) < width * 0.5)
-          box(x, 3.33 + i * 0.166, 4.19, 0.011, 0.158, 0.008, '#2d282c', 0, 0, false)
+          box(x, 3.33 + i * 0.166, 4.19, 0.011, 0.158, 0.008, '#4a3123', 0, 0, false)
       }
   }
-  // Raised garage door with two recessed panel rows.
+  // Raised garage door with contrasting panels and cyber-yellow leading edge.
   for (let j = 0; j < 4; j++) {
-    box(0, 2.838, 4.33 - j * 0.637, 4.906, 0.096, 0.626, '#393e47')
-    for (const s of [-1, 1]) box(s * 1.206, 2.78, 4.33 - j * 0.637, 2.248, 0.021, 0.486, '#2b3038')
+    box(0, 2.838, 4.33 - j * 0.637, 4.906, 0.096, 0.626, '#464f5e')
+    for (const s of [-1, 1]) box(s * 1.206, 2.78, 4.33 - j * 0.637, 2.248, 0.021, 0.486, '#343c49')
   }
-  box(0, 2.84, 4.666, 5.058, 0.145, 0.116, '#4b515c')
+  box(0, 2.84, 4.666, 5.058, 0.145, 0.116, cyber)
   // Arched backboard and suspended net.
   cylinder(0, 3.836, 4.297, 0.858, 0.139, '#fff6db', 0.858, 'z')
   box(0, 3.496, 4.303, 1.713, 0.732, 0.161, '#fff6db', 0, 0, false)
@@ -130,9 +171,9 @@ export async function garage(scene: T.Scene) {
   const shop = workshop(scene)
   const { box, decal, wire, light } = shop
   decal(0, 0, -0.8, 6.4, 9.6, 0, concrete(random), true)
-  const paints: Record<string, string> = { beam: '#343942', wall: '#3c424c', ceiling: '#252930' }
+  const paints: Record<string, string> = { beam: '#3f4654', wall: '#727986', ceiling: '#333944' }
   for (const [x, y, z, w, h, d, kind] of solids) {
-    if (paints[kind]) box(x, y, z, w, h, d, kind === 'wall' && z === -5.7 ? '#313640' : paints[kind])
+    if (paints[kind]) box(x, y, z, w, h, d, kind === 'wall' && z === -5.7 ? '#5f6775' : paints[kind])
   }
   // Studs are flush in the portal area. Their exposed faces elsewhere
   // project far enough to support shelves, wire runs and the bulletin board.
@@ -143,15 +184,15 @@ export async function garage(scene: T.Scene) {
       // Include the full span of the horizontal rail to the next stud.
       // Its trailing end must also sit behind the portal film.
       const flat = z + 0.78 >= (s > 0 ? -0.4 : 1.52)
-      box(s * (flat ? 3.248 : 3.144), 1.57, z, 0.104, 3.14, 0.136, '#2b3038')
+      box(s * (flat ? 3.248 : 3.144), 1.57, z, 0.104, 3.14, 0.136, '#464e5c')
       if (i < 12 && Math.abs(z + 3.97) > 0.82)
-        box(s * (flat ? 3.242 : 3.152), 1.204, z + 0.39, 0.092, 0.102, 0.744, '#272b33')
+        box(s * (flat ? 3.242 : 3.152), 1.204, z + 0.39, 0.092, 0.102, 0.744, '#3a414d')
     }
-    box(s * 3.153, 3.065, -0.8, 0.154, 0.206, 9.6, '#323842')
-    if (s < 0) box(-3.244, 0.079, -0.8, 0.094, 0.158, 9.6, '#1e2228')
+    box(s * 3.153, 3.065, -0.8, 0.154, 0.206, 9.6, '#4b5363')
+    if (s < 0) box(-3.244, 0.079, -0.8, 0.094, 0.158, 9.6, '#232833')
     else {
-      box(3.244, 0.079, -4.91, 0.094, 0.158, 1.38, '#1e2228')
-      box(3.244, 0.079, 0.47, 0.094, 0.158, 7.06, '#1e2228')
+      box(3.244, 0.079, -4.91, 0.094, 0.158, 1.38, '#232833')
+      box(3.244, 0.079, 0.47, 0.094, 0.158, 7.06, '#232833')
     }
     if (s === 1)
       wire(
@@ -167,15 +208,41 @@ export async function garage(scene: T.Scene) {
       )
   }
   for (const x of [-3.1, -2, -1, 0.0, 1, 2, 3.1]) {
-    box(x, 3.109, -0.8, 0.146, 0.263, 9.62, '#2e333c')
-    box(x - 0.056, 3.111, -0.8, 0.013, 0.028, 9.57, '#1d2026', 0, 0, false)
+    box(x, 3.109, -0.8, 0.146, 0.263, 9.62, '#3a414f')
+    box(x - 0.056, 3.111, -0.8, 0.013, 0.028, 9.57, '#222730', 0, 0, false)
   }
   for (const x of [-2.49, -0.814, 0.814, 2.49]) {
     for (const z of [-3.66, -0.422]) {
-      box(x, 3.009, z, 0.369, 0.135, 2.124, '#2a2f36')
-      for (const dx of [-0.082, 0.082]) light(x + dx, 2.933, z, 0.069, 0.056, 1.979, '#d8fff2')
+      box(x, 3.009, z, 0.369, 0.135, 2.124, '#2d3340')
+      for (const dx of [-0.082, 0.082]) light(x + dx, 2.933, z, 0.069, 0.056, 1.979, '#f2fff8')
     }
   }
+  // Cyberpunk neon accent strips high above the workshop walls (clear of portal zones).
+  light(0, 2.86, -5.56, 5.75, 0.048, 0.04, '#00f5d4')
+  light(-3.06, 2.92, -2.15, 0.04, 0.05, 5.8, '#ff2e97')
+  light(3.06, 2.92, -1.6, 0.04, 0.05, 2.45, '#fcee09')
+  // Glowing neon workshop sign above the back bench wall.
+  box(0.18, 2.66, -5.57, 1.88, 0.36, 0.05, '#20242d')
+  decal(
+    0.18,
+    2.66,
+    -5.54,
+    1.8,
+    0.3,
+    0,
+    texture(512, 96, (c) => {
+      c.fillStyle = '#181c24'
+      c.fillRect(0, 0, 512, 96)
+      c.strokeStyle = '#00f5d4'
+      c.lineWidth = 4
+      c.strokeRect(4, 4, 504, 88)
+      c.fillStyle = '#fcee09'
+      c.font = 'bold 42px monospace'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText('ANATOLIK TECH', 256, 50)
+    }),
+  ).material.emissive.set('#66f5d4').multiplyScalar(0.45)
   for (const x of [-1.64, 0, 1.59]) box(x, 1.619, -5.598, 0.025, 3.228, 0.008, '#252932')
   // The blind beside the shelving sits flush with the wall so the
   // membrane and crossing plane stay aligned when a portal covers it.
@@ -249,7 +316,7 @@ export async function garage(scene: T.Scene) {
     scene.add(l)
   }
   // The key above the bench casts one cached shadow map for stationary props.
-  const key = new T.SpotLight('#ffd494', 16.5, 6.4, 1.26, 0.63)
+  const key = new T.SpotLight('#ffd494', 22, 7.2, 1.32, 0.63)
   key.position.set(-1.26, 2.77, -3.04)
   key.target.position.set(-2.58, 0.85, -3.15)
   key.castShadow = true
@@ -287,11 +354,11 @@ export async function garage(scene: T.Scene) {
   lamp(13.34, 2.44, -12.07, '#fff1d2', 16.3, 7.2, 'living room')
   lamp(5.27, 2.195, -3.92, '#ffda94', 12.6, 5.5, 'kitchen')
   lamp(14.3, 2.15, -0.9, '#ffb866', 7.5, 6.0)
-  lamp(-0.86, 2.32, 2.53, '#72ffd2', 5.8, 6.2)
-  lamp(-0.54, 2.57, -3.91, '#ffcf8a', 6.5, 4.4)
-  lamp(2.612, 1.973, -4.488, '#ff9d42', 4.2, 3.8)
-  lamp(1.46, 2.5, -1.625, '#8ee8ff', 9.2, 6.2)
-  lamp(-1.93, 1.399, 1.062, '#ffc978', 2.4, 3.4)
+  lamp(-0.86, 2.32, 2.53, '#72ffd2', 7.8, 6.8)
+  lamp(-0.54, 2.57, -3.91, '#ffcf8a', 10.5, 5.4)
+  lamp(2.612, 1.973, -4.488, '#ffad4d', 6.2, 4.5)
+  lamp(1.46, 2.5, -1.625, '#bdf4ff', 12.2, 6.8)
+  lamp(-1.93, 1.399, 1.062, '#ffd07d', 4.4, 3.8)
   return (time: number, _viewer?: T.Vector3Like, reduced = false) => {
     const ambient = reduced ? 0 : time
     breeze(ambient)

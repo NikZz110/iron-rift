@@ -41,63 +41,74 @@ export function floorShadows({ decal }: Workshop) {
 }
 
 export function rug(shop: Workshop, x: number, z: number, w: number, d: number, runner: boolean) {
-  const edge = runner ? '#823b32' : '#927138'
+  const edge = runner ? '#1f4f59' : '#232730'
   shop.box(x, 0.017, z, w, 0.012, d, edge, 0, 0, false)
   const map = texture(512, 1024, (c) => {
-    c.fillStyle = runner ? '#be5243' : '#cda747'
-    c.fillRect(0, 0, 512, 1024)
-    for (const i of [9, 16]) {
-      c.lineWidth = i === 9 ? 4 : 1.6
-      c.strokeStyle = i === 9 ? edge : runner ? '#e88964' : '#f1cc6e'
-      c.strokeRect(i, i, 512 - 2 * i, 1024 - 2 * i)
-    }
-    for (let i = 0; i < 460; i++) {
-      const px = ((i * 199) % 490) + 11,
-        py = ((i * i * 73 + 17 * i) % 990) + 17
-      c.fillStyle = i % 2 ? '#43221a36' : '#fffad43d'
-      c.fillRect(px, py, 1.5 + (i % 5), 2)
-    }
     if (runner) {
-      c.strokeStyle = '#ffcb81'
-      c.lineWidth = 22
-      c.strokeRect(29, 27, 454, 970)
-      c.strokeStyle = '#ea9956'
-      c.lineWidth = 3
-      c.strokeRect(46, 41, 420, 942)
-      c.fillStyle = '#a34230'
-      const diamond = new Path2D('M0 -9L8 0 0 9 -8 0Z')
-      function motif(x: number, y: number) {
-        c.save()
-        c.translate(x, y)
-        c.fill(diamond)
-        c.restore()
+      c.fillStyle = '#276470'
+      c.fillRect(0, 0, 512, 1024)
+      c.strokeStyle = '#ffd60a'
+      c.lineWidth = 20
+      c.strokeRect(28, 28, 456, 968)
+      c.strokeStyle = '#e06b43'
+      c.lineWidth = 6
+      c.strokeRect(50, 50, 412, 924)
+      for (let y = 110; y < 940; y += 118) {
+        c.fillStyle = '#e8dfc8'
+        c.beginPath()
+        c.moveTo(256, y - 42)
+        c.lineTo(356, y)
+        c.lineTo(256, y + 42)
+        c.lineTo(156, y)
+        c.closePath()
+        c.fill()
+        c.fillStyle = '#ff9e3d'
+        c.beginPath()
+        c.moveTo(256, y - 20)
+        c.lineTo(304, y)
+        c.lineTo(256, y + 20)
+        c.lineTo(208, y)
+        c.closePath()
+        c.fill()
       }
-      for (let i = 0; i <= 42; i++)
-        for (const x of [29, 483]) motif(x, 27 + i * 970 / 42)
-      for (let i = 1; i < 15; i++)
-        for (const y of [27, 997]) motif(29 + i * 454 / 15, y)
     } else {
-      // Stepped corners follow the two bands on the chair throw.
-      c.lineWidth = 3
-      c.strokeStyle = '#ffe39b'
-      c.strokeRect(17, 24, 478, 976)
-      for (const a of [-1, 1]) for (const b of [-1, 1]) {
-        c.save()
-        c.translate(256, 512)
-        c.scale(a, b * 1.5)
-        c.stroke(new Path2D('M0 316H206V292H230V316H206M230 292V0'))
-        c.fillStyle = '#ffe39b'
-        c.fill(new Path2D('M218 298l6 6-6 6-6-6Z'))
-        c.restore()
+      // Bright modern geometric living-room rug with warm cream, turquoise, cyber-yellow & terracotta.
+      c.fillStyle = '#dfd7c6'
+      c.fillRect(0, 0, 512, 1024)
+      c.strokeStyle = '#232730'
+      c.lineWidth = 18
+      c.strokeRect(18, 18, 476, 988)
+      c.strokeStyle = '#00b8a9'
+      c.lineWidth = 8
+      c.strokeRect(38, 38, 436, 948)
+      // Bold geometric color blocks & diamonds.
+      for (let i = 0; i < 4; i++) {
+        const cy = 152 + i * 240
+        c.fillStyle = i % 2 === 0 ? '#00a896' : '#f2c12e'
+        c.beginPath()
+        c.moveTo(256, cy - 88)
+        c.lineTo(408, cy)
+        c.lineTo(256, cy + 88)
+        c.lineTo(104, cy)
+        c.closePath()
+        c.fill()
+        c.fillStyle = i % 2 === 0 ? '#d9623b' : '#232730'
+        c.beginPath()
+        c.moveTo(256, cy - 42)
+        c.lineTo(328, cy)
+        c.lineTo(256, cy + 42)
+        c.lineTo(184, cy)
+        c.closePath()
+        c.fill()
       }
-      // Coffee table contact and the four splayed feet.
-      const shade = (x: number, y: number, w: number, h: number) => {
+      // Coffee table contact shadow.
+      const shade = (sx: number, sy: number, sw: number, sh: number) => {
         c.save()
-        c.translate(x, y)
-        c.scale(w, h)
+        c.translate(sx, sy)
+        c.scale(sw, sh)
         const g = c.createRadialGradient(0, 0, 0, 0, 0, 1)
-        g.addColorStop(0, '#5e322991')
-        g.addColorStop(1, '#48232b00')
+        g.addColorStop(0, '#181a2499')
+        g.addColorStop(1, '#181a2400')
         c.fillStyle = g
         c.fillRect(-1, -1, 2, 2)
         c.restore()
@@ -114,6 +125,6 @@ export function rug(shop: Workshop, x: number, z: number, w: number, d: number, 
     const offset = ((i + 0.5) / 48 - 0.5) * (across ? d : w)
     const end = s * ((across ? w : d) + length) / 2
     shop.box(x + (across ? end : offset), 0.016, z + (across ? offset : end),
-      across ? length : 0.022, 0.008, across ? 0.022 : length, i % 4 ? '#ffe19d' : '#dc955a', 0, 0, false)
+      across ? length : 0.022, 0.008, across ? 0.022 : length, i % 4 ? '#dfd7c6' : '#ffd60a', 0, 0, false)
   }
 }

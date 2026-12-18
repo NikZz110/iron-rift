@@ -11,11 +11,11 @@ import { painting } from './gallery'
 import { pendant } from './house'
 import { texture, type Workshop } from './workshop'
 
-const walnut = '#814930',
-  honey = '#b07743',
-  cream = '#fff0ce',
-  gold = '#d8a044',
-  black = '#302d32',
+const walnut = '#6b442b',
+  honey = '#c68d4c',
+  cream = '#d8dce3',
+  gold = '#ffd60a',
+  black = '#232730',
   side = Math.PI / 2
 function table({ box }: Workshop, x: number, z: number, w: number, h: number, d: number) {
   for (const a of [-1, 1])
@@ -38,14 +38,16 @@ function dining(shop: Workshop) {
   const { box, oval, cylinder, decal } = shop
   const [cx, , cz, width, height, depth] = diningTable
   table(shop, cx, cz, width, height, depth)
-  for (const [x, z, a] of chairs) {
+  for (const [ci, [x, z, a]] of chairs.entries()) {
     const dx = Math.round(Math.sin(a)),
       dz = Math.round(Math.cos(a))
+    const seatTone = ci % 2 === 0 ? '#f2c41d' : '#2b313d'
+    const backTone = ci % 2 === 0 ? '#ffd60a' : '#353c4a'
     for (const s of [-1, 1])
-      for (const b of [-1, 1]) box(x + s * 0.203, 0.227, z + b * 0.203, 0.043, 0.454, 0.043, walnut)
-    box(x, 0.455, z, 0.477, 0.081, 0.477, '#337796')
-    box(x + dx * 0.209, 0.753, z + dz * 0.209, dx ? 0.064 : 0.474, 0.547, dz ? 0.064 : 0.474, walnut)
-    box(x + dx * 0.171, 0.772, z + dz * 0.171, dx ? 0.047 : 0.39, 0.417, dz ? 0.047 : 0.39, '#24627e')
+      for (const b of [-1, 1]) box(x + s * 0.203, 0.227, z + b * 0.203, 0.043, 0.454, 0.043, black)
+    box(x, 0.455, z, 0.477, 0.081, 0.477, seatTone)
+    box(x + dx * 0.209, 0.753, z + dz * 0.209, dx ? 0.064 : 0.474, 0.547, dz ? 0.064 : 0.474, black)
+    box(x + dx * 0.171, 0.772, z + dz * 0.171, dx ? 0.047 : 0.39, 0.417, dz ? 0.047 : 0.39, backTone)
   }
   supper(shop)
   pendant(shop, cx, cz, 2.187)
@@ -124,14 +126,14 @@ function dining(shop: Workshop) {
       c.fillRect(-5, -63, 10, 63)
     }),
   )
-  // Looking into the kitchen, the butterfly and umbrella flank the arch.
-  painting(shop, 8.19, 1.71, -1.797, 0.547, 0.704, Math.PI, 'bay')
-  painting(shop, 7.615, 1.642, -2.07, 0.428, 0.541, side, 'butterfly')
-  painting(shop, 7.615, 1.642, -4.497, 0.37, 0.478, side, 'umbrella', 'maple', 0.041)
-  painting(shop, 12.97, 1.644, -1.797, 0.556, 0.7, Math.PI, 'sunflowers')
-  painting(shop, 7.615, 1.642, -7.299, 0.822, 0.56, side, 'pears', 'walnut')
-  painting(shop, 13.57, 1.719, -6.94, 0.876, 0.638, -side, 'lemons', 'sage', 0.04)
-  painting(shop, 11.87, 1.693, -8.483, 0.901, 0.632, 0, 'orchard')
+  // Band posters & dark rock prints around the dining room.
+  painting(shop, 8.19, 1.71, -1.797, 0.547, 0.704, Math.PI, 'gophop', 'charcoal')
+  painting(shop, 7.615, 1.642, -2.07, 0.428, 0.541, side, 'kistaSq', 'charcoal')
+  painting(shop, 7.615, 1.642, -4.497, 0.37, 0.478, side, 'ironTour', 'charcoal', 0.03)
+  painting(shop, 12.97, 1.644, -1.797, 0.556, 0.7, Math.PI, 'motorfest', 'charcoal')
+  painting(shop, 7.615, 1.642, -7.299, 0.822, 0.56, side, 'kistaWide', 'charcoal')
+  painting(shop, 13.57, 1.719, -6.94, 0.876, 0.638, -side, 'frogLive', 'charcoal', 0.03)
+  painting(shop, 11.87, 1.693, -8.483, 0.901, 0.632, 0, 'metalRift', 'charcoal')
 }
 function cornerChest(shop: Workshop) {
   const { part, oval, cylinder } = shop
@@ -162,9 +164,10 @@ function cornerChest(shop: Workshop) {
 function living(shop: Workshop) {
   const { part, box, oval, cylinder, wire } = shop
   loungeDetails(shop)
-  const mint = '#c1dfbb',
-    shadow = '#84ad8c',
-    teal = '#348687'
+  // Warm cognac/russet leather sofa and deep petrol-blue armchair.
+  const mint = '#b35c30',
+    shadow = '#6e3418',
+    teal = '#23526e'
   function cushion(
     x: number,
     y: number,
@@ -202,7 +205,7 @@ function living(shop: Workshop) {
         [11.909, 0.613, z + 0.321],
       ],
       0.006,
-      '#81a488',
+      '#403c48',
     )
     wire(
       [
@@ -225,8 +228,7 @@ function living(shop: Workshop) {
     )
   }
   for (const s of [-1, 1]) cushion(12.09, 0.486, -12.17 + s * 1.214, 1.041, 0.658, 0.245, 0.097, mint)
-  // Prop the yellow pillow against the armrest under Summer's shoulders.
-  cushion(12.25, 0.696, -13.022, 0.562, 0.235, 0.53, 0.115, '#d8dc8f', 0, 0.53)
+  cushion(12.25, 0.696, -13.022, 0.562, 0.235, 0.53, 0.115, '#ffd60a', 0, 0.53)
   sofaPillow(shop)
   // The chair faces diagonally into the seating group, toward the TV.
   const chair = new T.Matrix4().makeRotationY(-0.74).setPosition(armchair[0], 0, armchair[2])
@@ -249,17 +251,17 @@ function living(shop: Workshop) {
     )
   pad(0, 0.282, 0, 1.012, 0.42, 0.977, 0.106, teal)
   pad(0, 0.739, 0.339, 1.033, 0.891, 0.314, 0.152, teal, 0.155)
-  pad(0, 0.476, -0.109, 0.832, 0.208, 0.788, 0.093, '#53aa9f')
+  pad(0, 0.476, -0.109, 0.832, 0.208, 0.788, 0.093, '#2d688a')
   for (const s of [-1, 1]) {
     pad(s * 0.437, 0.53, -0.05, 0.194, 0.392, 0.902, 0.08, teal)
-    pad(s * 0.446, 0.663, -0.07, 0.236, 0.23, 0.961, 0.112, '#429897')
+    pad(s * 0.446, 0.663, -0.07, 0.236, 0.23, 0.961, 0.112, '#2a6080')
     for (const f of [-1, 1]) pad(s * 0.391, 0.056, f * 0.39, 0.071, 0.112, 0.075, 0.01, walnut)
   }
   const seam = (points: number[][]) =>
     wire(
       points.map((p) => new T.Vector3(...p).applyMatrix4(chair).toArray()),
       0.006,
-      '#236464',
+      '#2b171b',
     )
   seam([
     [-0.412, 0.642, 0.155],
@@ -309,8 +311,8 @@ function living(shop: Workshop) {
   }
   television(shop)
   gamepads(shop)
-  for (const [i, bloom] of (['coral', 'blue', 'pink'] as const).entries())
-    painting(shop, 17.303, 1.842, -10.899 + 0.51 * i, 0.412, 0.529, -side, bloom, 'sage')
+  for (const [i, poster] of (['ironTour', 'neonBolt', 'metalRift'] as const).entries())
+    painting(shop, 17.303, 1.842, -10.899 + 0.51 * i, 0.412, 0.529, -side, poster, 'charcoal')
   cylinder(16.71, 0.053, -15.06, 0.24, 0.101, walnut)
   cylinder(16.71, 0.965, -15.06, 0.023, 1.872, '#515362')
   cylinder(16.71, 1.962, -15.06, 0.079, 0.224, '#fff5ba', 0.303)
@@ -381,9 +383,9 @@ function living(shop: Workshop) {
       oval(px, py, -15.155, 0.039, 0.041, 0.032, j % 2 ? '#ffd55d' : gold)
     }
   }
-  painting(shop, 10.428, 1.715, -15.404, 0.556, 0.758, 0, 'fairway')
-  painting(shop, 16.342, 1.89, -15.408, 0.537, 0.798, 0, 'golfer')
-  painting(shop, 12.51, 1.793, -8.718, 1.216, 0.836, Math.PI, 'hills', 'walnut', 0.112)
+  painting(shop, 10.428, 1.715, -15.404, 0.556, 0.758, 0, 'kistaWide', 'charcoal')
+  painting(shop, 16.342, 1.89, -15.408, 0.537, 0.798, 0, 'frogLive', 'charcoal')
+  painting(shop, 12.51, 1.793, -8.718, 1.216, 0.836, Math.PI, 'motorfest', 'charcoal', 0.05)
 }
 function banister(shop: Workshop) {
   const { x, width, start, run, rise, count } = flight
@@ -391,7 +393,7 @@ function banister(shop: Workshop) {
   const end = start - count * run
   const edge = x - width / 2
   const railX = edge + 0.055
-  const white = '#fffafa'
+  const white = '#2c303a'
   const sill = rise + 0.024
   const underside = 0.92
 
@@ -414,6 +416,16 @@ function banister(shop: Workshop) {
   // The handrail ends just beyond the first and last spindles.
   const pitch = Math.atan(slope)
   const thickness = 0.064
+  // Thin glowing warm-amber LED strip tucked under the handrail + turquoise step accent.
+  shop.light(
+    railX + 0.01,
+    (count * rise) / 2 + underside - 0.015,
+    (start + end) / 2,
+    0.032,
+    0.022,
+    ((count - 1) * run + 0.05) / Math.cos(pitch),
+    '#ff9e3d',
+  )
   shop.box(
     railX,
     (count * rise) / 2 + underside + thickness / (2 * Math.cos(pitch)),
@@ -454,15 +466,16 @@ function foyer(shop: Workshop) {
   entranceDetails(shop)
   rug(shop, 15.45, -5.04, 1.78, 4.72, true)
   const { x, width, start, run, rise } = flight
-  box(18.22, 2.822, -1.781, 1.44, 0.091, 0.052, '#fff3d4', 0, 0, false)
-  box(18.919, 2.822, -3.35, 0.052, 0.091, 3.18, '#fff3d4', 0, 0, false)
+  box(18.22, 2.822, -1.781, 1.44, 0.091, 0.052, '#343742', 0, 0, false)
+  box(18.919, 2.822, -3.35, 0.052, 0.091, 3.18, '#343742', 0, 0, false)
   box(17.504, 2.954, -3.35, 0.082, 0.11, 3.18, cream, 0, 0, false)
   box(18.22, 2.956, -4.931, 1.44, 0.103, 0.088, cream, 0, 0, false)
-  for (const [cx, cy, z, w, thickness, d] of treads) {
+  for (const [ti, [cx, cy, z, w, thickness, d]] of treads.entries()) {
     const h = cy + thickness / 2
-    box(cx, cy - 0.016, z, w, thickness - 0.032, d, cream, 0, 0, false)
-    box(cx, h - 0.015, z, w + 0.02, 0.03, d + 0.018, walnut, 0, 0, false)
-    box(cx, h - 0.012, z + d / 2 + 0.01, w + 0.021, 0.02, 0.01, '#cc874b', 0, 0, false)
+    box(cx, cy - 0.016, z, w, thickness - 0.032, d, '#c8c3b8', 0, 0, false)
+    box(cx, h - 0.015, z, w + 0.02, 0.03, d + 0.018, '#a66d3e', 0, 0, false)
+    box(cx, h - 0.012, z + d / 2 + 0.01, w + 0.021, 0.02, 0.01, '#c98f58', 0, 0, false)
+    if (ti % 2 === 0) shop.light(cx, h - 0.034, z + d / 2 + 0.008, w - 0.18, 0.014, 0.014, '#ffae4a')
   }
   // The foyer paint continues across the closed side below the stringer.
   const skirt = new T.Shape()
@@ -485,22 +498,21 @@ function foyer(shop: Workshop) {
   const lh = ly + thickness / 2
   box(lx, ly - 0.016, lz, lw, thickness - 0.032, ld, cream, 0, 0, false)
   for (let i = 0; i < 8; i++)
-    box(lx, lh - 0.014, lz + ld * ((i + 0.5) / 8 - 0.5), lw, 0.03, ld / 8 - 0.004, '#cf955e', 0, 0, false)
-  box(lx, lh + 0.006, lz, 1.092, 0.01, 1.26, '#8e4838')
-  box(lx, lh + 0.014, lz, 0.986, 0.008, 1.149, '#ba5341')
-  // The stair wall changes between the dinner and front-door shots.
-  // Keep the landscape trio at the foot and the path group higher up.
+    box(lx, lh - 0.014, lz + ld * ((i + 0.5) / 8 - 0.5), lw, 0.03, ld / 8 - 0.004, '#a66d3e', 0, 0, false)
+  box(lx, lh + 0.006, lz, 1.092, 0.01, 1.26, '#235966')
+  box(lx, lh + 0.014, lz, 0.986, 0.008, 1.149, '#f2c41d')
+  // Iron M1LF band & dark rock posters along the loft staircase wall.
   for (const [y, z, subject] of [
-    [1.476, -3.84, 'spruce'],
-    [2.28, -3.685, 'aloe'],
-    [1.854, -2.996, 'sunset'],
-    [2.805, -5.369, 'clouds'],
-    [2.608, -6.21, 'cone'],
-    [3.409, -6.06, 'trail'],
+    [1.476, -3.84, 'motorfest'],
+    [2.28, -3.685, 'gophop'],
+    [1.854, -2.996, 'kistaSq'],
+    [2.805, -5.369, 'frogLive'],
+    [2.608, -6.21, 'ironTour'],
+    [3.409, -6.06, 'neonBolt'],
   ] as const)
-    painting(shop, 18.906, y, z, 0.497, 0.643, -side, subject, 'sage')
+    painting(shop, 18.906, y, z, 0.497, 0.643, -side, subject, 'charcoal')
 
-  painting(shop, 13.794, 1.753, -7.371, 0.834, 0.586, side, 'lighthouse', 'walnut', 0.044)
+  painting(shop, 13.794, 1.753, -7.371, 0.834, 0.586, side, 'kistaWide', 'charcoal', 0.03)
   pendant(shop, 15.46, -5.132, 2.41)
 }
 export function rooms(shop: Workshop) {

@@ -3,7 +3,7 @@ import type { loadArt } from './art'
 import type { houseActions } from './house-actions'
 import type { LabActions } from './lab-actions'
 import type { Point, Passage } from './portals'
-import { cruiser, mugPosition, type Room } from './layout'
+import { mugPosition, type Room } from './layout'
 import { cupboard, drawers, front, patio, refrigerator, shed, shedDoors, wing } from './house-plan'
 import { balcony, deckStart, level } from './upstairs-plan'
 import { streetLimits } from './block'
@@ -112,7 +112,6 @@ export class Soundscape {
       mix.cue(birds[Math.floor(Math.random() * birds.length)], 0.039 * openAir, vary(), undefined, Math.random() * 1.6 - 0.8)
     }
     mix.loop('bench', 'liquid', place === 'garage' ? 0.052 : 0, 1.28, mugPosition)
-    mix.loop('ship', 'reactor', outside ? 0.076 : 0, 1.21, cruiser)
     const den = insideDen(player)
     const golf = den ? 1 : 0.06
     const weather = den || outside || player.y > level ? 0.05 : 1
@@ -158,6 +157,8 @@ export class Soundscape {
     if (this.changed('scanner', lab.scanning)) mix.cue('signal', 0.25, lab.scanning ? 1.1 : 0.74, analyzer)
     if (this.changed('spin', lab.spinning)) mix.cue('click', 0.36, 0.76, centrifuge)
     if (this.changed('lid', lab.lid === 0) && lab.lid === 0) mix.cue('shut', 0.27, 1.42, centrifuge)
+    if (this.changed('liftSignal', lab.lift > 0))
+      mix.cue('signal', 0.34, lab.lift > 0 ? 1.18 : 0.72, consolePosition)
     for (const [id, progress, point, rate] of [
       ['lift', lab.lift, consolePosition, 0.81],
       ['capsule', lab.capsule, specimen, 1.22],
@@ -182,10 +183,6 @@ export class Soundscape {
     else this.residence(player, time)
     for (const [i, path] of portals.entries())
       mix.loop('portal' + i, 'vortex', 0.155, i ? 1.13 : 1, path.from.origin)
-    const { equipment } = art
-    if (this.changed('run', equipment.running)) mix.cue('click', 0.28, equipment.running ? 1 : 0.71)
-    if (equipment.running) mix.loop('tool', 'piston', 0.23)
-    if (this.changed('button', equipment.pressing) && equipment.pressing) mix.cue('box', 0.52)
     mix.finishFrame()
   }
 }

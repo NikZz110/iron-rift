@@ -1,5 +1,4 @@
 import { roadHorizons } from './horizon'
-import { spaceCruiser, landingMarks, disturbedGrass } from './cruiser'
 import { surroundingLots } from './surroundings'
 import { frontRow, gardens } from './front-row'
 import { neighborhood, curbside } from './neighborhood'
@@ -24,7 +23,6 @@ function forecourt({ box, decal }: Workshop) {
     }
     c.fillStyle = '#89c361ab'
     c.fillRect(-5, -5.4, 32, 15)
-    landingMarks(c)
     for (const [x, z, w, d] of [
       [3.89, 1.448, 0.79, 0.8], [5.61, -1.32, 1.96, 0.75], [10.59, -0.83, 2.98, 1.08],
       [22.52, 1.92, 5.27, 1.398], [3.38, 0.8, 0.5, 4.65], [19, -0.48, 0.74, 3.08],
@@ -55,11 +53,11 @@ function forecourt({ box, decal }: Workshop) {
 
 function home(shop: Workshop) {
   const { box, decal, oval, cylinder, wire } = shop
-  const red = '#5c383d'
+  const red = '#9c503e'
   exterior(shop)
   forecourt(shop)
   box(22.52, 0.36, 1.825, 7.12, 0.721, 1.468, red)
-  box(22.52, 0.733, 1.825, 7.21, 0.089, 1.54, '#4c3035')
+  box(22.52, 0.733, 1.825, 7.21, 0.089, 1.54, '#7d3e2f')
   // Satellite dish, angled stand and receiver.
   box(5.43, 4.592, -3.49, 0.117, 0.984, 0.113, '#544448')
   oval(5.43, 4.976, -3.389, 0.514, 0.46, 0.128, '#acbcc0')
@@ -78,7 +76,6 @@ function home(shop: Workshop) {
     const x = 3.09 + ((i * 3.761) % 17.6),
       z = 2.92 + ((i * 2.091) % 6.024)
     if (x < 3.6 || Math.abs(x - 15.45) < 1.17) continue
-    if (disturbedGrass(x, z)) continue
     for (const s of [-1, 0, 1])
       box(x + 0.044 * s, 0.028, z, 0.026, 0.13, 0.027, '#578739', -s * 0.61, 0, false)
   }
@@ -187,7 +184,6 @@ function home(shop: Workshop) {
 
 export function street(scene: T.Scene, shop: Workshop, random: () => number) {
   home(shop)
-  spaceCruiser(scene, shop)
   streetscape(shop)
   roadHorizons(scene)
   neighborhood(shop)

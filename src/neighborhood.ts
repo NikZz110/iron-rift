@@ -60,11 +60,11 @@ function bicycle({ part, wire, box, cylinder }: Workshop, x: number, z: number) 
   for (const s of [-1, 1]) box(x + s * 0.241, 1, z - 0.24, 0.058, 0.052, 0.134, iron)
 }
 
-function waterTower({ box, cylinder, oval, wire }: Workshop, x: number, z: number) {
+function waterTower({ box, cylinder, oval, wire, light }: Workshop, x: number, z: number) {
   for (const s of [-1, 1]) {
     for (const t of [-1, 1]) {
       const leg = (y: number) => [x + s * (2.3 - y * 0.065), y, z + t * (2.3 - y * 0.065)]
-      wire([leg(0), leg(11)], 0.127, '#47567a')
+      wire([leg(0), leg(11)], 0.127, '#343c4c')
       for (const y of [2, 6]) {
         const [u, , v] = leg(y + 4)
         wire([leg(y), [2 * x - u, y + 4, v]], 0.055, iron)
@@ -73,16 +73,17 @@ function waterTower({ box, cylinder, oval, wire }: Workshop, x: number, z: numbe
     }
   }
   cylinder(x, 10.96, z, 3.01, 0.26, iron)
-  cylinder(x, 12.58, z, 2.52, 3.26, '#398fba')
-  cylinder(x, 12.59, z, 2.54, 0.89, enamel)
+  cylinder(x, 12.58, z, 2.52, 3.26, '#2d4558')
+  cylinder(x, 12.59, z, 2.54, 0.89, '#ffd60a')
   for (let i = 0; i < 20; i++) {
     const a = (i * Math.PI) / 10
     box(x + 2.92 * Math.cos(a), 11.49, z + 2.92 * Math.sin(a), 0.058, 0.91, 0.058, iron)
   }
   cylinder(x, 11.94, z, 3, 0.059, iron)
-  cylinder(x, 14.93, z, 2.88, 1.58, '#517294', 0.19)
+  cylinder(x, 14.93, z, 2.88, 1.58, '#283140', 0.19)
   cylinder(x, 16.17, z, 0.05, 1.19, iron)
-  oval(x, 15.77, z, 0.2, 0.17, 0.2, coral)
+  oval(x, 15.77, z, 0.2, 0.17, 0.2, '#ff2e97')
+  light(x, 16.75, z, 0.26, 0.26, 0.26, '#ff2e97')
 }
 
 export function neighborhood(shop: Workshop) {
@@ -159,11 +160,24 @@ export function neighborhood(shop: Workshop) {
     '#338177',
   )
   cylinder(18.49, 0.044, 3.91, 0.039, 0.18, '#e58848', 0.054, 'x')
-  // Both wires and their supports follow the single road.
+  // Both wires and their supports follow the single road, fitted with retro-futuristic streetlamps.
   const poles = [horizonX[0], -29, -7, 27.7, 49.7, horizonX[1]]
+  const poleAccents = ['#00f5d4', '#ffd60a', '#ff2e97']
   for (const [i, x] of poles.entries()) {
-    box(x, 3.5, 9.3, 0.16, 7, 0.16, '#784652')
-    box(x, 6.4, 9.3, 0.2, 0.13, 2, '#784652')
+    const accent = poleAccents[i % poleAccents.length]
+    box(x, 3.5, 9.3, 0.18, 7, 0.18, '#303642')
+    box(x, 6.4, 9.3, 0.2, 0.13, 2, '#3a4150')
+    // Retro-futuristic streetlamp arm extending over the curb + neon accent band.
+    box(x, 5.45, 9.95, 0.12, 0.12, 1.35, '#252a34')
+    box(x, 5.38, 10.52, 0.34, 0.09, 0.48, '#252a34')
+    shop.light(x, 5.31, 10.52, 0.28, 0.05, 0.38, '#ffbe55')
+    shop.light(x, 3.85, 9.41, 0.2, 0.65, 0.04, accent)
+    if (i === 2 || i === 3) {
+      // Street sector marker sign with glowing neon trim.
+      box(x, 2.75, 9.44, 0.56, 0.32, 0.06, '#232730')
+      shop.light(x, 2.91, 9.48, 0.52, 0.035, 0.03, '#ffd60a')
+      shop.light(x, 2.59, 9.48, 0.52, 0.035, 0.03, '#00f5d4')
+    }
     if (!i) continue
     const a = poles[i - 1]
     wire(

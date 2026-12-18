@@ -47,8 +47,8 @@ function instrument(unit: T.Group, kind: Scope, width: number) {
   if (kind === 'route') {
     lettering(k, 'RETURN CIRCUIT', -0.366, 0.451, 0.017, 0.063, tint)
     frame(0, 0.138, 1.72, 0.396, tint)
-    lettering(k, 'MAIN LAB', -0.51, 0.22, 0.017, 0.066, '+#e5ffff')
-    for (const [i, label] of ['CONTROL', 'TANK LAB', 'BOTANY'].entries()) {
+    lettering(k, 'WORKSHOP', -0.51, 0.22, 0.017, 0.066, '+#e5ffff')
+    for (const [i, label] of ['CONTROL', 'TEST BAY', 'ARTIFACTS'].entries()) {
       const x = (i - 1) * 0.612
       frame(x, -0.327, 0.491, 0.259, i ? tint : '+' + coral)
       lettering(k, label, x, -0.326, 0.017, 0.048, i ? tint : '+#fff7dd')
@@ -74,7 +74,7 @@ function instrument(unit: T.Group, kind: Scope, width: number) {
       moving.visible = lift > 0.5
     }
   } else if (kind === 'tanks') {
-    lettering(k, 'PHOENIX', -0.551, 0.43, 0.017, 0.093, tint)
+    lettering(k, 'RIFT LIFT', -0.551, 0.43, 0.017, 0.093, tint)
     for (let j = -2; j <= 2; j++) {
       const x = j * 0.361
       const status = podContents[j + 2]

@@ -3,8 +3,8 @@ import { kit, type Kit } from './lab-kit'
 import { passageBays, passageSills, sillWidth } from './underground-plan'
 import { texture } from './workshop'
 
-const dark = '+#101622', iron = '+#283447', steel = '+#526374'
-const cream = '+#fffccc', amber = '+#ffae43'
+const dark = '+#141820', iron = '+#252a34', steel = '+#4f5868'
+const cream = '+#fcee09', amber = '+#ff9e3d'
 const quarter = Math.PI / 4
 
 // Draw under the sill cutouts too. Both side portals meet the same level deck.
@@ -83,39 +83,48 @@ function rock(parent: T.Group, map: T.Texture, side: number) {
 }
 
 export function portalPlate(id: string, width: number) {
+  const plateLabel: Record<string, string> = {
+    C1: 'BPS-01',
+    C2: 'BPS-02',
+    A1: 'SEC-A1',
+    A2: 'SEC-A2',
+    B1: 'SEC-B1',
+    B2: 'SEC-B2',
+  }
+  const label = plateLabel[id] ?? id
   const map = texture(576, 672, (c) => {
     c.scale(0.75, 0.75)
     const g = c.createLinearGradient(0, 0, 0, 896)
-    g.addColorStop(0, '#18232f')
-    g.addColorStop(0.42, '#394455')
-    g.addColorStop(0.9, '#2e3b46')
-    g.addColorStop(1, '#151c2b')
+    g.addColorStop(0, '#1a1f28')
+    g.addColorStop(0.42, '#2d3340')
+    g.addColorStop(0.9, '#252a34')
+    g.addColorStop(1, '#141821')
     c.fillStyle = g
     c.fillRect(0, 0, 768, 896)
     c.lineWidth = 6
-    c.strokeStyle = '#121a27'
+    c.strokeStyle = '#12161e'
     const inset = new Path2D('M33 140L158 24H610L735 140V763L610 886H158L33 763Z')
     c.stroke(inset)
-    c.lineWidth = 3
-    c.strokeStyle = '#596677'
+    c.lineWidth = 4
+    c.strokeStyle = '#fcee09'
     c.translate(0, 6)
     c.stroke(inset)
     for (const x of [44, 724]) {
       for (const y of [45, 816, 209, 668]) {
-        c.fillStyle = '#0c1620'
+        c.fillStyle = '#0f131a'
         c.beginPath()
         c.arc(x, y, 10, 0, 2 * Math.PI)
         c.fill()
       }
     }
-    c.fillStyle = '#859298'
-    c.font = 'bold 87px monospace'
+    c.fillStyle = '#fcee09'
+    c.font = 'bold 76px monospace'
     c.textAlign = 'center'
-    c.fillText(id, 384, 162)
-    for (const x of [155, 478]) {
-      c.fillStyle = '#172535'
+    c.fillText(label, 384, 162)
+    for (const x of [112, 520]) {
+      c.fillStyle = '#171c26'
       c.fillRect(x, 118, 135, 14)
-      c.fillStyle = '#ffc561'
+      c.fillStyle = '#00f5d4'
       c.fillRect(x + 7, 121, 119, 8)
     }
     c.lineWidth = 4
@@ -252,15 +261,15 @@ function bulkhead(k: Kit, z: number, outward: number) {
   ring(1.68, 3.45, 0.851, 0.361, '+#4d5366')
   box(2, 3.716, z, 3.23, 0.568, 0.283, iron)
   const front = z + outward * 0.188
-  k.sign(2, 3.762, front, 1.722, 0.286, outward > 0 ? 'RESEARCH' : 'MAIN LAB', '#ffcf80',
+  k.sign(2, 3.762, front, 1.722, 0.286, outward > 0 ? 'TECH VAULT' : 'RIFT WORKSHOP', '#fcee09',
     outward > 0 ? 0 : Math.PI)
   for (const s of [-1, 1]) {
-    box(2 + s * 1.568, 1.6, front, 0.066, 0.704, 0.023, '+#98ebeb')
+    box(2 + s * 1.568, 1.6, front, 0.066, 0.704, 0.023, '+#00f5d4')
     for (const y of [0.882, 1.044, 2.181, 2.343]) {
       part(new T.CylinderGeometry(0.032, 0.032, 0.04, 8), dark, 2 + s * 1.567, y, front, 0, 0, Math.PI / 2)
     }
     for (let i = 0; i < 3; i++)
-      box(2 + s * (1.034 + i * 0.156), 3.735, front, 0.114, 0.148, 0.029, [amber, '+#ef6051', '+#539ddd'][i])
+      box(2 + s * (1.034 + i * 0.156), 3.735, front, 0.114, 0.148, 0.029, ['+#fcee09', '+#ff2e97', '+#00f5d4'][i])
   }
 }
 

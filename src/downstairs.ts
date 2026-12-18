@@ -7,14 +7,14 @@ import { rickRoomDetails } from './rick-room'
 import { rug } from './textiles'
 import type { Workshop } from './workshop'
 
-const trim = '#fff0d6',
-  oak = '#82513e',
-  dark = '#463638',
-  brass = '#daab57'
+const trim = '#343742',
+  oak = '#54392e',
+  dark = '#2b2830',
+  brass = '#c79948'
 
 function hall(shop: Workshop) {
   const { box, cylinder, oval } = shop
-  painting(shop, 16.88, 1.53, -8.485, 0.82, 0.61, 0, 'gallop', 'walnut')
+  painting(shop, 16.88, 1.53, -8.485, 0.82, 0.61, 0, 'kistaWide', 'charcoal')
   // Two jambs frame the short passage below the upper five steps.
   const { z, width, height } = passage
   for (const x of [17.45, 19.02]) {
@@ -54,11 +54,11 @@ function hall(shop: Workshop) {
   rug(shop, 22.46, -7.36, 5.84, 1.06, true)
   const panels = (from: number, to: number, wall: number, sign: number) => {
     const span = to - from, center = (from + to) / 2
-    box(center, 0.49, wall + sign * 0.009, span, 0.72, 0.018, '#a7bba5', 0, 0, false)
+    box(center, 0.49, wall + sign * 0.009, span, 0.72, 0.018, '#30343e', 0, 0, false)
     box(center, 0.85, wall + sign * 0.026, span, 0.064, 0.052, trim)
     const count = Math.round(span / 0.66)
     for (let i = 1; i < count; i++)
-      box(from + span * i / count, 0.48, wall + sign * 0.024, 0.042, 0.69, 0.018, '#d6debf')
+      box(from + span * i / count, 0.48, wall + sign * 0.024, 0.042, 0.69, 0.018, '#414654')
   }
   panels(17.54, 18.91, -8.52, 1)
   panels(17.54, 18.91, stairReturn - 0.006, -1)
@@ -66,12 +66,12 @@ function hall(shop: Workshop) {
   panels(x + w / 2 + 0.05, 25.94, -8.52, 1)
   panels(19.1, bedroom.x - 0.61, -6.2, -1)
   panels(bedroom.x + 0.61, 25.94, -6.2, -1)
-  box(25.93, 0.49, -7.36, 0.018, 0.72, 2.32, '#a7bba5', 0, 0, false)
+  box(25.93, 0.49, -7.36, 0.018, 0.72, 2.32, '#30343e', 0, 0, false)
   box(25.915, 0.85, -7.36, 0.052, 0.064, 2.32, trim)
-  painting(shop, 20.25, 1.57, -8.486, 0.69, 0.51, 0, 'ducks', 'walnut', 0.04)
-  painting(shop, 21.12, 1.57, -8.486, 0.69, 0.51, 0, 'orchard', 'walnut', 0.04)
-  painting(shop, 23.2, 1.57, -6.234, 0.84, 0.61, Math.PI, 'bridge', 'walnut', 0.05)
-  painting(shop, 25.905, 1.56, -7.33, 1.038, 0.762, -Math.PI / 2, 'cabin', 'walnut', 0.05)
+  painting(shop, 20.25, 1.57, -8.486, 0.69, 0.51, 0, 'gophop', 'charcoal', 0.03)
+  painting(shop, 21.12, 1.57, -8.486, 0.69, 0.51, 0, 'motorfest', 'charcoal', 0.03)
+  painting(shop, 23.2, 1.57, -6.234, 0.84, 0.61, Math.PI, 'frogLive', 'charcoal', 0.03)
+  painting(shop, 25.905, 1.56, -7.33, 1.038, 0.762, -Math.PI / 2, 'ironTour', 'charcoal', 0.03)
   for (const z of [-7.51, -7.15]) cylinder(25.84, 2.037, z, 0.014, 0.2, brass, 0.014, 'x')
   cylinder(25.75, 2.037, -7.33, 0.048, 0.63, brass, 0.048, 'z')
   shop.light(25.75, 1.995, -7.33, 0.062, 0.012, 0.585, '#fff3bd')

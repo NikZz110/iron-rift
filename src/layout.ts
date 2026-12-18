@@ -24,12 +24,6 @@ export const cruiser = {
   yaw: Math.atan2(front[0] - landing.x, front[2] - landing.z),
 }
 
-function cruiserSolid(side: number, along: number, y: number, w: number, h: number, d: number, name: string): Solid {
-  const { x, z, yaw } = cruiser
-  return [x + side * Math.cos(yaw) + along * Math.sin(yaw), y,
-    z - side * Math.sin(yaw) + along * Math.cos(yaw), w, h, d, name]
-}
-
 export const solids: Solid[] = [
   blockFloor,
   [0, 3.35, -0.8, 6.8, 0.2, 10, 'ceiling'],
@@ -60,14 +54,6 @@ export const solids: Solid[] = [
   [3.887, 0.64, 1.448, 0.833, 1.28, 0.833, 'planter'],
   [10.59, 0.55, -0.89, 4.08, 1.1, 1.42, 'plants'],
   [22.52, 0.62, 1.81, 7.16, 1.24, 1.56, 'planter'],
-  // Overlapping chords leave the corners of the round skirt walkable.
-  ...[[4.23, 1.28], [3.99, 2.17], [3.48, 2.96], [2.64, 3.73], [1.42, 4.16]].map(
-    ([w, d]): Solid => [cruiser.x, 0.55, cruiser.z, w, 1.1, d, 'cruiser hull'],
-  ),
-  cruiserSolid(0.103, 0.21, 1.62, 2.1, 1.34, 2.06, 'canopy'),
-  cruiserSolid(1.76, -0.5, 1.04, 0.87, 0.68, 0.9, 'engine'),
-  cruiserSolid(-1.65, -0.5, 1.34, 0.87, 0.68, 0.9, 'engine'),
-  cruiserSolid(2.17, 0.56, 0.9, 0.52, 1.8, 0.84, 'cruiser door'),
   ...blockBounds,
 ]
 

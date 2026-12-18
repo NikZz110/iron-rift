@@ -4,11 +4,11 @@ import { gardenHedges, gardenTree } from './house-plan'
 import { houseDetails, type Puff } from './front-row'
 import type { Workshop } from './workshop'
 
-const cream = '#fff0cc',
-  timber = '#885045',
-  brick = '#b65951'
-const paints = ['#ffc19b', '#a1d6b3', '#ffc974', '#ef9d91', '#91c6d3', '#ffe5b8']
-const roofs = ['#844957', '#4c6972', '#985548', '#604761', '#3f5871', '#9d4049']
+const cream = '#cbd1da',
+  timber = '#5c463b',
+  brick = '#8f4d43'
+const paints = ['#4e6f78', '#c99648', '#b56552', '#4a5378', '#698270', '#969ca6']
+const roofs = ['#2a313d', '#2e333f', '#342c34', '#262b38', '#2d353b', '#2b303a']
 const { rear } = streetLimits
 
 // Set the neighboring back doors well behind the garden wall for parallax at the windows.
@@ -47,10 +47,14 @@ export function surroundingLots(shop: Workshop, puff: Puff, tree: (x: number, z:
       box(x + s * 4.418, h / 2, z, 0.165, h, 0.146, cream)
       for (const depth of [2.023, 5.172]) {
         for (const y of tall ? [1.647, 4.34] : [1.647]) {
-          box(x + s * 4.513, y, z - depth, 0.15, 1.579, 1.81, cream)
-          box(x + s * 4.593, y, z - depth, 0.061, 1.36, 1.573, '#78bbcf')
-          box(x + s * 4.633, y, z - depth, 0.056, 1.38, 0.074, cream)
-          box(x + s * 4.635, y + 0.25, z - depth, 0.055, 0.073, 1.617, cream)
+          box(x + s * 4.513, y, z - depth, 0.15, 1.579, 1.81, '#2f3644')
+          if ((style + Math.round(depth)) % 2 === 0) {
+            shop.light(x + s * 4.593, y, z - depth, 0.061, 1.36, 1.573, '#ffb95e')
+          } else {
+            box(x + s * 4.593, y, z - depth, 0.061, 1.36, 1.573, '#3b5d73')
+          }
+          box(x + s * 4.633, y, z - depth, 0.056, 1.38, 0.074, '#2f3644')
+          box(x + s * 4.635, y + 0.25, z - depth, 0.055, 0.073, 1.617, '#2f3644')
           box(x + s * 4.614, y - 0.795, z - depth, 0.319, 0.115, 1.962, roof)
         }
       }
@@ -74,11 +78,13 @@ export function surroundingLots(shop: Workshop, puff: Puff, tree: (x: number, z:
       return
     }
     const garage = x - 2.266 * side
-    box(garage, 1.323, z + 0.041, 3.951, 2.672, 0.223, cream)
-    box(garage, 1.249, z + 0.162, 3.678, 2.511, 0.071, timber)
+    box(garage, 1.323, z + 0.041, 3.951, 2.672, 0.223, '#2d333f')
+    box(garage, 1.249, z + 0.162, 3.678, 2.511, 0.071, '#1e232c')
     for (let j = 0; j < 5; j++)
-      box(garage, 0.253 + j * 0.495, z + 0.21, 3.611, 0.456, 0.062, style % 2 ? '#9ebeb2' : '#dbc094')
-    for (let j = -1; j <= 1; j++) box(garage + j * 1.123, 2.241, z + 0.253, 0.857, 0.237, 0.048, '#648696')
+      box(garage, 0.253 + j * 0.495, z + 0.21, 3.611, 0.456, 0.062, style % 2 ? '#424d5c' : '#586270')
+    for (let j = -1; j <= 1; j++)
+      shop.light(garage + j * 1.123, 2.241, z + 0.253, 0.857, 0.237, 0.048, style % 2 ? '#ffbe63' : '#6be8dc')
+    shop.light(garage, 2.68, z + 0.18, 3.72, 0.055, 0.055, style % 2 ? '#ffd60a' : '#00f5d4')
     for (const [u, w] of [
       [garage, 3.96],
       [door, 1.24],

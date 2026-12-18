@@ -1,37 +1,34 @@
 import * as T from 'three'
-import { kit, mount, taper } from './lab-kit'
+import { kit, mount } from './lab-kit'
 
-// The two cultures drift around the rim, clear of the descending collector.
+// Two hovering alien portal-core artifacts orbit inside the test chamber.
 function plankton(base: T.Group, size: number, phase: number) {
   const jelly = mount(base, 'Bell plankton', 0, 0, 0)
   const k = kit(jelly, true)
-  k.part(new T.SphereGeometry(0.117, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    '#16adac', 0, 0, 0)
-  for (let i = 0; i < 10; i++) {
-    const a = i * Math.PI / 5
-    k.oval(Math.sin(a) * 0.095, 0, Math.cos(a) * 0.095, 0.038, 0.024, 0.038, '+#6dffcc')
-    if (i % 2) continue
-    const x = Math.sin(a) * 0.069, z = Math.cos(a) * 0.069
-    taper(k, [[x, 0, z], [x, -0.07, z], [x * 1.4 - 0.021, -0.119, z],
-      [x - 0.033, -0.176 + 0.029 * Math.cos(i), z], [x - 0.017, -0.201 + 0.029 * Math.cos(i), z]],
-    0.011, 0.003, '+#86ffdc')
-    k.oval(x * 1.26, 0.076, z * 1.26, 0.015, 0.018, 0.015, '+#ffe16a')
+  const half = Math.PI / 2
+  k.part(new T.OctahedronGeometry(0.115, 0), '+#00f5d4', 0, 0, 0)
+  k.part(new T.OctahedronGeometry(0.065, 0), '+#fff4a8', 0, 0, 0, Math.PI / 4, Math.PI / 4)
+  k.part(new T.TorusGeometry(0.142, 0.011, 8, 24), '#c47843', 0, 0, 0, 0, 0, half)
+  k.part(new T.TorusGeometry(0.128, 0.008, 8, 24), '+#fcee09', 0, 0, 0, 0.45, 0.65)
+  k.part(new T.TorusGeometry(0.118, 0.007, 8, 24), '+#ff2e97', 0, 0, 0, -0.5, -0.45)
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3
+    k.box(Math.sin(a) * 0.132, 0, Math.cos(a) * 0.132, 0.018, 0.09, 0.018, '#252a34', a)
   }
-  k.oval(-0.02, 0.096, 0.049, 0.035, 0.013, 0.021, '+#caffee', 0.22)
   k.finish()
   return (time: number) => {
     const a = phase + 0.105 * time
     const pulse = Math.sin(time * 2.45 + phase)
     jelly.position.set(0.477 * Math.sin(a), 1.603 + Math.sin(time + phase * 4) * 0.132, 0.477 * Math.cos(a))
     jelly.rotation.set(0.13 * pulse, a, 0.18 + 0.13 * Math.cos(a * 6))
-    jelly.scale.set(size * (1 - 0.088 * pulse), size * (1 + 0.11 * pulse), size * (1 - 0.088 * pulse))
+    jelly.scale.set(size * (1 - 0.06 * pulse), size * (1 + 0.08 * pulse), size * (1 - 0.06 * pulse))
   }
 }
 
 export function bath(base: T.Group) {
   const first = plankton(base, 0.91, 0.34), second = plankton(base, 0.63, 2.67)
   const water = new T.Mesh(new T.CylinderGeometry(0.722, 0.722, 1.072, 64),
-    new T.MeshBasicMaterial({ color: '#05dfce', transparent: true, opacity: 0.21, depthWrite: false }))
+    new T.MeshBasicMaterial({ color: '#00f5d4', transparent: true, opacity: 0.18, depthWrite: false }))
   water.name = 'Sample bath'
   water.position.y = 1.492
   base.add(water)

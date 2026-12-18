@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { drawAll } from './warmup'
 import type { Motion } from './motion'
 import { ramp, ink } from './toon'
+import { addRockerWristband } from './view-hands'
 import { fitLeftHand, IdleGestures, poseIdle } from './idle'
 import { Equipment } from './equipment'
 import { reservoir } from './reservoir'
@@ -61,18 +63,28 @@ function finishModels(models: T.Group[]) {
               gradientMap: ramp,
             }),
           )
+        } else if (viewRig && m.name === 'skin') {
+          // Warm, healthy natural skin tone (replacing the pale grey default).
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#c98868',
+              emissive: '#6e422e',
+              gradientMap: ramp,
+            }),
+          )
         } else if (viewRig && m.name === 'dial') {
           paints.set(
             m,
             new T.MeshToonMaterial({
               color: '#141a22',
-              emissive: '#144435',
+              emissive: '#0c4044',
               gradientMap: ramp,
             }),
           )
         } else if (viewRig && (m.name === 'lamp' || m.name === 'panel')) {
-          // Neon-green (#8dffcf) sci-fi glow on emitters and readout panel.
-          paints.set(m, new T.MeshBasicMaterial({ color: '#8dffcf' }))
+          // Neon-turquoise (#00f5d4) sci-fi glow matching the twilight aesthetic.
+          paints.set(m, new T.MeshBasicMaterial({ color: '#00f5d4' }))
         } else {
           // Keep the colors legible in the shaded garage.
           const softFill = m.name === 'skin'
@@ -86,7 +98,7 @@ function finishModels(models: T.Group[]) {
                   emissive: softFill
                     ? m.color.clone().multiplyScalar(0.43)
                     : m.name === 'lamp'
-                      ? '#8dffcf'
+                      ? '#00f5d4'
                       : '#000000',
                 }),
           )
@@ -131,38 +143,135 @@ export function poseViewModel(
   rig.rotateOnWorldAxis(screenAxis, 0.4 * profile)
 }
 
+// Procedural heavy-metal sci-fi railgun shroud & horizontal plasma core that
+// replaces the silhouette of the classic portal gun without breaking animations.
+function attachSciFiBarrel(rig: T.Group) {
+  const grip = rig.getObjectByName('Grip')
+  if (!grip) return (_time: number, _age: number) => {}
+  const shroud = new T.Group()
+  shroud.name = 'IronRiftBarrel'
+  grip.add(shroud)
+
+  const gunmetal = new T.MeshToonMaterial({ color: '#272e3c', emissive: '#0c1018', gradientMap: ramp })
+  const darkArmor = new T.MeshToonMaterial({ color: '#171c25', emissive: '#06090f', gradientMap: ramp })
+  const steelTrim = new T.MeshToonMaterial({ color: '#4d586e', emissive: '#141924', gradientMap: ramp })
+  const neonTurquoise = new T.MeshBasicMaterial({ color: '#00f5d4' })
+  const neonMagenta = new T.MeshBasicMaterial({ color: '#ff2e97' })
+
+  const part = (
+    geo: T.BufferGeometry,
+    mat: T.Material,
+    x: number,
+    y: number,
+    z: number,
+    outline = true,
+  ) => {
+    const mesh = new T.Mesh(geo, mat)
+    mesh.position.set(x, y, z)
+    if (outline) mesh.add(new T.Mesh(geo, ink))
+    shroud.add(mesh)
+    return mesh
+  }
+
+  // Low-profile top armor cowling replacing the removed vertical bulb.
+  part(new RoundedBoxGeometry(0.136, 0.028, 0.156, 2, 0.006), gunmetal, 0, 0.116, -0.135)
+  part(new RoundedBoxGeometry(0.088, 0.012, 0.138, 2, 0.003), darkArmor, 0, 0.132, -0.138)
+  for (let i = 0; i < 4; i++) {
+    part(new T.BoxGeometry(0.142, 0.006, 0.011), steelTrim, 0, 0.123, -0.084 - i * 0.032, false)
+  }
+  // Magenta twilight accent vents along the upper cowling sides.
+  for (const s of [-1, 1]) {
+    part(new T.BoxGeometry(0.005, 0.007, 0.114), neonMagenta, s * 0.07, 0.115, -0.136, false)
+  }
+
+  // Twin forward railgun prongs & underbarrel stabilizer extending past the front panel.
+  for (const s of [-1, 1]) {
+    part(new RoundedBoxGeometry(0.024, 0.044, 0.142, 2, 0.004), gunmetal, s * 0.056, 0.08, -0.278)
+    part(new RoundedBoxGeometry(0.014, 0.018, 0.154, 2, 0.003), darkArmor, s * 0.068, 0.08, -0.284)
+    part(new T.BoxGeometry(0.004, 0.006, 0.118), neonTurquoise, s * 0.043, 0.08, -0.282, false)
+  }
+  part(new RoundedBoxGeometry(0.064, 0.018, 0.122, 2, 0.004), darkArmor, 0, 0.054, -0.268)
+  part(new RoundedBoxGeometry(0.082, 0.012, 0.095, 2, 0.003), darkArmor, 0, 0.105, -0.256)
+
+  // Horizontal glowing turquoise plasma accelerator core inside the open rail channel.
+  const coreGeo = new T.CylinderGeometry(0.016, 0.016, 0.128, 20)
+  coreGeo.rotateX(Math.PI / 2)
+  const core = part(coreGeo, neonTurquoise, 0, 0.081, -0.274, false)
+
+  // Containment rings & muzzle emitter fork at the barrel tip.
+  for (const z of [-0.236, -0.278, -0.32]) {
+    const ring = new T.TorusGeometry(0.025, 0.005, 8, 20)
+    part(ring, steelTrim, 0, 0.081, z, false)
+  }
+  const muzzleOuter = new T.TorusGeometry(0.036, 0.0075, 8, 24)
+  part(muzzleOuter, darkArmor, 0, 0.081, -0.348)
+  const muzzleGlow = new T.TorusGeometry(0.028, 0.0038, 8, 24)
+  part(muzzleGlow, neonTurquoise, 0, 0.081, -0.351, false)
+
+  // Soft neon-turquoise muzzle glow sprite and dynamic point light.
+  const auraCanvas = document.createElement('canvas')
+  auraCanvas.width = auraCanvas.height = 128
+  const c = auraCanvas.getContext('2d')!
+  const grad = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, '#00f5d4aa')
+  grad.addColorStop(0.42, '#00f5d442')
+  grad.addColorStop(0.75, '#ff2e971c')
+  grad.addColorStop(1, '#00f5d400')
+  c.fillStyle = grad
+  c.fillRect(0, 0, 128, 128)
+  const aura = new T.Sprite(
+    new T.SpriteMaterial({
+      map: new T.CanvasTexture(auraCanvas),
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  )
+  aura.position.set(0, 0.081, -0.34)
+  aura.scale.set(0.145, 0.145, 1)
+  shroud.add(aura)
+
+  const neonGlow = new T.PointLight('#00f5d4', 0.026, 0.38)
+  neonGlow.position.set(0, 0.085, -0.31)
+  shroud.add(neonGlow)
+
+  return (time: number, age: number) => {
+    const charge = Math.exp(-6 * age)
+    const hum = 0.5 + 0.5 * Math.sin(time * 5.2)
+    core.scale.set(1 + 0.08 * charge, 1 + 0.08 * charge, 1)
+    aura.material.opacity = 0.52 + 0.14 * hum + 0.34 * charge
+    const scale = 0.14 + 0.015 * hum + 0.045 * charge
+    aura.scale.set(scale, scale, 1)
+    neonGlow.intensity = 0.024 + 0.008 * hum + 0.036 * charge
+  }
+}
+
 export async function loadArt(scenes: Record<Room, T.Scene>, _worlds: Record<Room, Motion>) {
   const { garage } = scenes
   const loader = new GLTFLoader()
   const model = async (name: string) => (await loader.loadAsync('/models/' + name + '.glb')).scene
-  const [rig, mug, hand, atlas, boxHands] = await Promise.all([
+  const [rig, mug, hand] = await Promise.all([
     model('portal-gun'),
     model('mug'),
     model('left-hand'),
-    new T.TextureLoader().loadAsync('/artwork/xp20.webp'),
-    model('box-hands'),
   ])
   finishModels([rig, mug])
+  const cuff = rig.getObjectByName('Cuff')
+  if (cuff) addRockerWristband(cuff)
   const wrist = rig.getObjectByName('Wrist')!
   const arm = rig.getObjectByName('ForearmPivot')!
   const armRest = arm.quaternion.clone()
   const elbow = arm.position.clone()
   const sleeveAxis = arm.getObjectByName('CoatSleeve')!.position.clone().normalize()
   const updateBottle = reservoir(rig)
-  // Subtle neon-green (#8dffcf) rim spill on the dark metallic portal gun casing.
-  const grip = rig.getObjectByName('Grip')
-  if (grip) {
-    const neonGlow = new T.PointLight('#8dffcf', 0.022, 0.34)
-    neonGlow.position.set(0, 0.04, -0.14)
-    grip.add(neonGlow)
-  }
-  const equipment = new Equipment(rig, atlas, boxHands)
+  const updateBarrel = attachSciFiBarrel(rig)
+  const equipment = new Equipment(rig)
   let profile = 0,
     inspectGun = 0,
     front = 0,
     angle = 0
-  const lime = new T.Color('#8dffcf'),
-    cyan = new T.Color('#38dfff')
+  const lime = new T.Color('#00f5d4'),
+    cyan = new T.Color('#ff2e97')
   const turn = new T.Vector2(),
     sway = new T.Vector2()
   garage.add(mug)
@@ -245,8 +354,8 @@ export async function loadArt(scenes: Record<Room, T.Scene>, _worlds: Record<Roo
               : 0
       })
       studio.intensity = neutral ? 1.9 : green ? 4 : 0
-      studio.color.set(green ? '#8dffcf' : '#ffffff')
-      key.color.set(green ? '#8dffcf' : neutral ? '#ffffff' : room === 'garage' ? '#ffd9b0' : '#88caff')
+      studio.color.set(green ? '#00f5d4' : '#ffffff')
+      key.color.set(green ? '#00f5d4' : neutral ? '#ffffff' : room === 'garage' ? '#ffd9b0' : '#88caff')
       key.intensity = green ? 4 : 2.25
       fill.intensity = green ? 1.35 : 2.2
       if (mode === 0) key.color.lerp(lime, spill[0] ?? 0).lerp(cyan, spill[1] ?? 0)
@@ -267,6 +376,7 @@ export async function loadArt(scenes: Record<Room, T.Scene>, _worlds: Record<Roo
       front = T.MathUtils.damp(front, angle > 0 ? 1 : 0, 10, seconds)
       inspectGun = T.MathUtils.damp(inspectGun, inspecting ? 1 : 0, 10, seconds)
       updateBottle(time, age, walking, pulse, inspectGun, sway.x)
+      updateBarrel(time, age)
       const manual = 1 - idle.weight
       arm.rotation.set(
         (0.42 * front + 0.15 * profile) * manual,

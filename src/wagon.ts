@@ -2,14 +2,20 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Workshop } from './workshop'
 
-// Packed for a road trip. Keep the whole car in the same static street batches.
-export function wagon({ part }: Workshop, x: number, z: number) {
-  const red = '#e84535',
-    burgundy = '#922c42',
-    cream = '#fff5cf',
-    metal = '#c8e0de',
-    rubber = '#312a41'
+// Retro-futuristic cyber-yellow street cruiser parked across the road.
+export function wagon({ part, light }: Workshop, x: number, z: number) {
+  const red = '#f5cb16',
+    burgundy = '#1f242e',
+    cream = '#252b36',
+    metal = '#8fa3b0',
+    rubber = '#181c24',
+    neonCyan = '#00f5d4',
+    neonPink = '#ff2e97'
   const pose = new T.Matrix4().makeRotationY(-0.215).setPosition(x, 0, z)
+  function glow(u: number, y: number, v: number, w: number, h: number, d: number, color: string) {
+    const pos = new T.Vector3(u, y, v).applyMatrix4(pose)
+    light(pos.x, pos.y, pos.z, w, h, d, color)
+  }
   function piece(
     geometry: T.BufferGeometry,
     u: number,
@@ -39,8 +45,11 @@ export function wagon({ part }: Workshop, x: number, z: number) {
   piece(new T.CircleGeometry(1, 24).rotateX(-Math.PI / 2).scale(1.17, 1, 2.37), 0, 0.005, 0, '#614454')
   panel(0, 0.39, 0, 1.836, 0.245, 4.21, 0.107, burgundy)
   panel(0, 0.691, 0, 1.987, 0.666, 4.217, 0.197, red)
-  panel(0, 0.975, -1.315, 1.85, 0.163, 1.381, 0.078, '#fc5d40')
-  panel(0, 0.837, 0, 1.998, 0.054, 3.988, 0.021, cream)
+  panel(0, 0.975, -1.315, 1.85, 0.163, 1.381, 0.078, '#ffd60a')
+  // Twin dark racing stripes along the hood and cyber-turquoise side trim.
+  for (const s of [-1, 1]) panel(s * 0.24, 1.061, -1.34, 0.22, 0.014, 1.34, 0, burgundy)
+  panel(0, 0.837, 0, 1.998, 0.054, 3.988, 0.021, burgundy)
+  panel(0, 0.837, 0, 2.008, 0.018, 3.92, 0, neonCyan)
   // Pull the windshield back and lean in the side glass at the roof.
   const cabin = new RoundedBoxGeometry(1.814, 0.834, 2.918, 3, 0.149)
   const p = cabin.attributes.position
@@ -80,12 +89,14 @@ export function wagon({ part }: Workshop, x: number, z: number) {
     }
     for (const [d, r, color] of [
       [2.086, 0.199, burgundy],
-      [2.127, 0.163, cream],
-      [2.157, 0.112, '#ffe898'],
+      [2.127, 0.163, metal],
+      [2.157, 0.112, neonCyan],
     ] as const)
       piece(new T.CylinderGeometry(r, r, 0.042, 24), s * 0.736, 0.705, -d, color, Math.PI / 2)
-    panel(s * 0.799, 0.511, -2.11, 0.178, 0.076, 0.057, 0.024, '#ffb223')
+    glow(s * 0.736, 0.705, -2.18, 0.2, 0.16, 0.06, '#a6fff4')
+    glow(s * 0.799, 0.511, -2.14, 0.16, 0.06, 0.05, '#fcee09')
     panel(s * 0.954, 0.67, 2.005, 0.071, 0.32, 0.137, 0.025, burgundy)
+    glow(s * 0.92, 0.68, 2.11, 0.12, 0.24, 0.06, neonPink)
     panel(s * 0.827, 1.362, -0.711, 0.109, 0.851, 0.104, 0.046, red, incline, s * 0.152)
     for (const [center, width] of [
       [-0.092, 0.716],
@@ -104,8 +115,10 @@ export function wagon({ part }: Workshop, x: number, z: number) {
     panel(s * 0.634, 1.868, 0.679, 0.069, 0.113, 2.015, 0.031, rubber)
     panel(0, 1.936, 0.607 + s * 0.611, 1.491, 0.069, 0.091, 0.028, metal)
   }
-  panel(0, 2.104, 0.562, 1.274, 0.339, 1.399, 0.13, '#eda846')
-  panel(0, 2.106, 0.562, 1.288, 0.046, 1.416, 0.019, burgundy)
-  for (const s of [-1, 1]) panel(0.401 * s, 2.11, 0.562, 0.081, 0.357, 1.42, 0.029, '#73444a')
+  // Subtle neon-turquoise underglow bar under the front bumper & rocker panels.
+  glow(0, 0.22, -1.95, 1.35, 0.035, 0.08, neonCyan)
+  panel(0, 2.104, 0.562, 1.274, 0.339, 1.399, 0.13, '#2b323f')
+  panel(0, 2.106, 0.562, 1.288, 0.046, 1.416, 0.019, '#ffd60a')
+  for (const s of [-1, 1]) panel(0.401 * s, 2.11, 0.562, 0.081, 0.357, 1.42, 0.029, '#191d26')
   panel(0, 2.118, -0.172, 0.306, 0.068, 0.07, 0.03, rubber)
 }

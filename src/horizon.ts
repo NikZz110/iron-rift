@@ -28,16 +28,16 @@ function skyline() {
         // The narrow end of a house is what faces the viewer down the street.
         const x = (i % 3 === 1 ? 164 : 218) + 13 * Math.cos(i * 2),
           h = i % 3 === 1 ? 139 : 83
-        c.fillStyle = ['#ffd08f', '#fab199', '#acd2c1', '#a5d4de', '#eddbae', '#e2958d'][i]
+        c.fillStyle = ['#4e6f78', '#c99648', '#b56552', '#4a5378', '#698270', '#969ca6'][i]
         c.fillRect(x, 0, 190, h)
         c.beginPath()
         c.moveTo(x, h)
         c.lineTo(x + 95, h + 46)
         c.lineTo(x + 190, h)
         c.fill()
-        c.fillStyle = '#aa6659'
+        c.fillStyle = '#734a45'
         c.fillRect(x + 131, h + 17, 21, 35)
-        c.strokeStyle = ['#88404e', '#494a65', '#93493c'][row]
+        c.strokeStyle = ['#2a313d', '#2e333f', '#342c34'][row]
         c.lineWidth = 11
         c.beginPath()
         c.moveTo(x - 9, h - 4)
@@ -46,9 +46,9 @@ function skyline() {
         c.stroke()
         for (const u of [x + 22, x + 116]) {
           for (let y = 18; y < h - 36; y += 62) {
-            c.fillStyle = '#ffefcf'
+            c.fillStyle = '#2d3442'
             c.fillRect(u, y, 49, 41)
-            c.fillStyle = '#55839b'
+            c.fillStyle = (i + y) % 3 === 0 ? '#507b94' : '#ffbf59'
             for (const offset of [4, 26]) c.fillRect(u + offset, y + 4, 19, 33)
           }
         }

@@ -6,11 +6,37 @@ import { texture } from './workshop'
 const brass = '#bd9256', slate = '#303d49'
 
 export function fieldBook() {
-  const sheets = new T.TextureLoader().load('/artwork/lab-field-notes.webp')
-  sheets.colorSpace = T.SRGBColorSpace
-  sheets.anisotropy = 8
-  const labels = ['IRIS – 07', 'BATCH 3', 'A-12', 'P-05', 'DO NOT FEED', 'NO. 6', 'B-14', 'COOLANT',
-    'FILTER', 'SAMPLES', 'SPARES', 'FUSES', 'REJECTS', 'PHX / 03', 'COLD', 'SERUM']
+  // Procedural 2x2 Kulibin engineering & guitar-amp schematics (replaces lab-field-notes.webp).
+  const sheets = texture(1024, 1024, c => {
+    const titles = ['PORTAL COIL MK-IV', 'TUBE AMP SCHEMATIC', 'GUITAR PICKUP MOD', 'BPS-01 REACTOR']
+    for (let q = 0; q < 4; q++) {
+      const ox = (q % 2) * 512, oy = Math.floor(q / 2) * 512
+      c.save()
+      c.translate(ox, oy)
+      c.fillStyle = q % 2 === 0 ? '#132b3e' : '#eee5cc'
+      c.fillRect(0, 0, 512, 512)
+      c.strokeStyle = q % 2 === 0 ? '#2b5e8066' : '#85775f44'
+      c.lineWidth = 1.5
+      for (let g = 24; g < 512; g += 32) {
+        c.beginPath(); c.moveTo(g, 0); c.lineTo(g, 512); c.stroke()
+        c.beginPath(); c.moveTo(0, g); c.lineTo(512, g); c.stroke()
+      }
+      c.strokeStyle = q % 2 === 0 ? '#00f5d4' : '#252a34'
+      c.lineWidth = 4
+      c.strokeRect(24, 24, 464, 464)
+      c.fillStyle = q % 2 === 0 ? '#fcee09' : '#252a34'
+      c.font = 'bold 28px monospace'
+      c.fillText(titles[q], 42, 68)
+      c.beginPath()
+      c.arc(256, 260, 120, 0, Math.PI * 2)
+      c.stroke()
+      c.strokeStyle = q % 2 === 0 ? '#ff2e97' : '#b85038'
+      c.strokeRect(110, 160, 292, 200)
+      c.restore()
+    }
+  })
+  const labels = ['BPS-01', 'HIGH VOLT', 'TUBES', 'AMP MOD', 'PORTAL COIL', 'NO. 6', 'COPPER', 'COOLANT',
+    'FILTER', 'CRYSTALS', 'SPARES', 'FUSES', 'PEDALS', 'RIFT / 03', '9V / 48V', 'FLUX']
   const tape = texture(1024, 1024, c => {
     c.fillStyle = '#ebd6a0'
     c.fillRect(0, 0, 1024, 1024)

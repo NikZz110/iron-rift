@@ -7,7 +7,7 @@ import { foliage } from './lounge'
 import { texture, type Workshop } from './workshop'
 
 const [cx, , cz, width, , depth] = diningTable
-const cream = '#fff0cc', coral = '#ef6546', teal = '#2c9892'
+const cream = '#e8dfd0', coral = '#6b2936', teal = '#2c6870'
 const settings = chairs.map(([x, z, angle]) => {
   const dx = Math.round(Math.sin(angle)), dz = Math.round(Math.cos(angle))
   const px = x - 0.443 * dx, pz = z - 0.46 * dz
@@ -18,61 +18,19 @@ const settings = chairs.map(([x, z, angle]) => {
   }
 })
 
-function linen({ textured }: Workshop) {
-  // Drape one continuous sheet. Beyond both edges the extra fabric
-  // gathers into a longer point, keeping the checks aligned at the fold.
-  const halfX = width / 2 + 0.01, halfZ = depth / 2 + 0.01
-  const w = 2 * halfX + 0.48, d = 2 * halfZ + 0.48
-  const cloth = new ParametricGeometry((u, v, p) => {
-    const x = w * (u - 0.5), z = d * (0.5 - v)
-    const a = Math.max(0, Math.abs(x) - halfX), b = Math.max(0, Math.abs(z) - halfZ)
-    const drop = Math.hypot(a, b)
-    const fold = Math.sin(14 * x + 17 * z) * 0.04 + Math.sin(26 * x - 8 * z) * 0.025
-    const corner = 0.042 * Math.sin(2 * Math.atan2(a, b))
-    p.set(
-      cx + x - Math.sign(x) * a * (0.89 - fold - corner * 3),
-      0.811 - drop * (0.99 + fold * 0.6 - corner),
-      cz + z - Math.sign(z) * b * (0.89 + fold - corner * 3),
-    )
-  }, 104, 60)
-  const checks = texture(1256, 720, (c) => {
-    c.scale(400, 400)
-    c.translate(w / 2, d / 2)
-    c.fillStyle = '#e1d969'
-    c.fillRect(-w / 2, -d / 2, w, d)
-    c.fillStyle = '#858c2588'
-    for (let i = -5; i <= 5; i++) {
-      c.fillRect(i * halfX / 4 - 0.036, -d / 2, 0.072, d)
-      c.fillRect(-w / 2, i * halfZ / 2 - 0.036, w, 0.072)
-    }
-    c.strokeStyle = '#fff5a9'
-    c.lineWidth = 0.004
-    c.setLineDash([0.012, 0.008])
-    c.strokeRect(-w / 2 + 0.022, -d / 2 + 0.022, w - 0.044, d - 0.044)
-    // Soft shadows under the china, angled away from the street window.
-    function contact(x: number, z: number, r: number) {
-      c.save()
-      c.translate(x - cx + 0.026, z - cz - 0.04)
-      c.rotate(-1.04)
-      c.scale(r + 0.06, r + 0.021)
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1)
-      g.addColorStop(0, '#44213a88')
-      g.addColorStop(0.65, '#44213a50')
-      g.addColorStop(1, '#44213a00')
-      c.fillStyle = g
-      c.fillRect(-1, -1, 2, 2)
-      c.restore()
-    }
-    for (const { px, pz, glassX, glassZ } of settings) {
-      contact(px, pz, 0.166)
-      contact(glassX, glassZ, 0.055)
-    }
-    contact(cx, cz, 0.122)
-    contact(cx - 1.075, cz + 0.06, 0.175)
-    contact(cx - 0.784, cz - 0.062, 0.068)
-    contact(cx - 0.53, cz, 0.093)
+function linen({ decal, textured }: Workshop) {
+  // Modern minimalist center runner over the exposed warm oak tabletop (no checkered tablecloth).
+  const runner = texture(1024, 256, (c) => {
+    c.fillStyle = '#252b36'
+    c.fillRect(0, 0, 1024, 256)
+    c.fillStyle = '#ffd60a'
+    c.fillRect(0, 14, 1024, 10)
+    c.fillRect(0, 232, 1024, 10)
+    c.fillStyle = '#00c4b4'
+    c.fillRect(0, 32, 1024, 6)
+    c.fillRect(0, 218, 1024, 6)
   })
-  textured(cloth, checks).material.side = T.DoubleSide
+  decal(cx, 0.806, cz, width - 0.12, 0.36, 0, runner, true)
 
   const [x, z] = chairs[0]
   const path = new T.CatmullRomCurve3([
@@ -88,9 +46,9 @@ function linen({ textured }: Workshop) {
     p.y += t.z * ripple + 0.013 * Math.sin(13 * u) * v ** 6
   }, 28, 28)
   const stripes = texture(32, 256, (c) => {
-    c.fillStyle = coral
+    c.fillStyle = '#00a896'
     c.fillRect(0, 0, 32, 256)
-    c.fillStyle = cream
+    c.fillStyle = '#ffd60a'
     for (const y of [12, 36, 210, 234]) c.fillRect(0, y, 32, 11)
   })
   textured(towel, stripes).material.side = T.DoubleSide

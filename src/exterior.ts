@@ -6,7 +6,7 @@ import { roofline } from './roof'
 import { texture, type Workshop } from './workshop'
 import { flower, spray } from './garden'
 
-const walnut = '#362a2a', oak = '#543d34', cream = '#323742', iron = '#26242c'
+const walnut = '#5b3f2e', oak = '#9e683e', cream = '#49505e', iron = '#262a34', cyber = '#ffd60a'
 
 function walls({ box }: Workshop, { wall }: Cladding) {
   // Follow the same cutouts as the room shells, including the sliding leaves.
@@ -31,7 +31,7 @@ function walls({ box }: Workshop, { wall }: Cladding) {
   wall('redBrick', 'west', 18.926, -1.6, 1, 0, 0.823)
   for (const [a, b] of [[3.4, 14.85], [16.05, 18.94]]) {
     wall('redBrick', 'front', -1.58, a, b, 0, 0.859)
-    box((a + b) / 2, 0.846, -1.563, b - a, 0.059, 0.096, '#482d32')
+    box((a + b) / 2, 0.846, -1.563, b - a, 0.059, 0.096, '#8f4c3b')
   }
   for (const [a, b] of [[3.32, 11.55], [15.17, 26.1]])
     wall('redBrick', 'back', -15.642, a, b, 0, 0.821)
@@ -41,17 +41,17 @@ function walls({ box }: Workshop, { wall }: Cladding) {
     wall('redBrick', 'front', 4.211, x - 0.458, x + 0.458, 0, 0.918)
     wall('plaster', 'front', 4.211, x - 0.458, x + 0.458, 0.918, 2.74)
   }
-  box(18.921, 0.833, -0.3, 0.096, 0.059, 2.6, '#482d32')
-  box(26.115, 0.833, -7.3, 0.055, 0.059, 16.61, '#482d32')
+  box(18.921, 0.833, -0.3, 0.096, 0.059, 2.6, '#8f4c3b')
+  box(26.115, 0.833, -7.3, 0.055, 0.059, 16.61, '#8f4c3b')
   // Edge boards hide the floor plate and finish the corners under the eaves.
-  box(26.113, 3.052, -9.06, 0.084, 0.185, 13.104, '#333843')
-  box(26.141, 2.959, -9.06, 0.062, 0.047, 13.104, '#272a32')
-  box(21.4, 3.095, -15.635, 9.41, 0.203, 0.109, '#353a45')
+  box(26.113, 3.052, -9.06, 0.084, 0.185, 13.104, '#444b59')
+  box(26.141, 2.959, -9.06, 0.062, 0.047, 13.104, cyber)
+  box(21.4, 3.095, -15.635, 9.41, 0.203, 0.109, '#444b59')
   for (const x of [16.71, 26.077]) {
     box(x, 4.621, -15.602, 0.126, 2.933, 0.12, cream)
     box(x, 4.79, deckStart, 0.104, 2.61, 0.118, cream)
   }
-  box(3.449, 3.222, 1.24, 0.145, 0.126, 5.94, '#353a45')
+  box(3.449, 3.222, 1.24, 0.145, 0.126, 5.94, cyber)
   box(3.427, 1.621, 4.158, 0.077, 3.242, 0.109, cream)
   box(18.939, 1.81, 0.975, 0.155, 1.908, 0.142, cream)
   box(26.082, 1.81, 0.975, 0.128, 1.908, 0.142, cream)
@@ -141,8 +141,9 @@ function porch(shop: Workshop, paint: Cladding) {
   part(new T.ExtrudeGeometry(shape, { depth: 1.132, bevelEnabled: false }), oak,
     new T.Matrix4().makeTranslation(x, 0, -1.58))
   paint.face('cedar', [x - 0.885, 2.47, -0.441], [x + 0.885, 2.47, -0.441], [x, 3.126, -0.441])
-  box(x, 2.476, -0.457, 1.85, 0.101, 0.112, walnut)
+  box(x, 2.476, -0.457, 1.85, 0.101, 0.112, cyber)
   box(x, 2.795, -0.436, 0.083, 0.595, 0.085, walnut)
+  shop.light(x, 2.41, -0.46, 1.62, 0.035, 0.04, '#00f5d4')
   for (const s of [-1, 1]) {
     const u = x + s * 0.832
     box(u, 2.125, -1.536, 0.123, 0.746, 0.15, walnut)
@@ -195,9 +196,10 @@ export function exterior(shop: Workshop) {
   for (let i = 0; i <= 4; i++) {
     const x = wing.west + 0.051 + i * (wing.east - wing.west - 0.102) / 4
     box(x, level + railHeight / 2, deckEdge, 0.132, railHeight, 0.132, walnut)
-    box(x, level + railHeight + 0.028, deckEdge, 0.196, 0.074, 0.196, oak)
+    box(x, level + railHeight + 0.028, deckEdge, 0.196, 0.074, 0.196, cyber)
     box(x, level + 0.546, deckEdge, 0.149, 0.114, 0.149, iron)
   }
+  shop.light((wing.west + wing.east) / 2, level + 0.18, deckEdge + 0.07, wing.east - wing.west - 0.4, 0.04, 0.04, '#00f5d4')
   // An espalier softens the blank pantry wall without a false window.
   for (let i = 0; i < 6; i++) {
     box(4.904 + i * 0.322, 1.241, -1.518, 0.059, 2.234, 0.061, '#b57447')
@@ -222,7 +224,7 @@ export function exterior(shop: Workshop) {
   paint.wall('redBrick', 'east', 26.086, 1.091, 2.56, 0, 0.71)
   for (let j = 0; j < 16; j++) {
     const x = 19.145 + j * 0.45
-    box(x, 0.752, 2.479, 0.443, 0.09, 0.278, j % 3 ? '#5e3d42' : '#523439')
+    box(x, 0.752, 2.479, 0.443, 0.09, 0.278, j % 3 ? '#9a5241' : '#854436')
     if (j % 3 !== 2) spray(shop, x, 0.875 + 0.126 * Math.sin(j), 2.299, 0.257, 6)
   }
   paint.finish()

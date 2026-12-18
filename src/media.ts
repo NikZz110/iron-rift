@@ -6,8 +6,12 @@ const graphite = '#41464d',
   trim = '#717983'
 export const display = { x: 16.836, y: 1.414, z: -12.22, width: 1.926, height: 1.078 }
 
-export function television({ box, cylinder, part, decal }: Workshop) {
+export function television({ box, cylinder, part, decal, light }: Workshop) {
   const { x, y, z, width, height } = display
+  // Neon ambient backlight halo mounted behind the television frame.
+  light(17.07, y + height / 2 + 0.03, z, 0.028, 0.036, width + 0.12, '#00f5d4')
+  light(17.07, y - height / 2 - 0.03, z, 0.028, 0.036, width + 0.12, '#ff2e97')
+  for (const s of [-1, 1]) light(17.07, y, z + s * (width / 2 + 0.05), 0.028, height + 0.08, 0.036, '#00f5d4')
   // Low two-piece pedestal with a silver lip.
   box(16.96, 0.701, z, 0.427, 0.031, 0.879, seam)
   box(16.96, 0.72, z, 0.417, 0.008, 0.864, trim)

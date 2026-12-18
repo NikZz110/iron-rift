@@ -1,28 +1,33 @@
-import { disturbedGrass } from './cruiser'
 import { wagon } from './wagon'
 import * as T from 'three'
 import { texture, type Workshop } from './workshop'
 
-const ivory = '#fff3cf',
-  shadow = '#603950',
-  gold = '#ffbc49'
+const ivory = '#d2d6de',
+  shadow = '#232834',
+  gold = '#ffd60a'
 const lots = [
-  { x: -1, z: 23, door: -1.95, height: 3.25, paint: '#ffcb83', roof: '#ac4251', trim: '#238787' },
-  { x: 13, z: 25, door: 0, height: 5.59, paint: '#84cfd1', roof: '#425379', trim: '#bc4748' },
-  { x: -15, z: 24, door: 2.85, height: 3.28, paint: '#ffa697', roof: '#774663', trim: '#c93756' },
-  { x: 28, z: 23, door: -2.85, height: 3.3, paint: '#c0dc9e', roof: '#4e716f', trim: '#80566a' },
-  { x: -27.54, z: 24.7, door: 0, height: 5.59, paint: '#ffcb81', roof: '#764352', trim: '#387784' },
-  { x: 41.31, z: 23.8, door: 2.85, height: 3.35, paint: '#b7b0dc', roof: '#4b5571', trim: '#bd4b47' },
+  { x: -1, z: 23, door: -1.95, height: 3.25, paint: '#4e6f78', roof: '#2a313d', trim: '#d49a3a' },
+  { x: 13, z: 25, door: 0, height: 5.59, paint: '#c99648', roof: '#2c303a', trim: '#2d6473' },
+  { x: -15, z: 24, door: 2.85, height: 3.28, paint: '#b56552', roof: '#322c36', trim: '#d8b98a' },
+  { x: 28, z: 23, door: -2.85, height: 3.3, paint: '#4a5378', roof: '#272c38', trim: '#2e938a' },
+  { x: -27.54, z: 24.7, door: 0, height: 5.59, paint: '#698270', roof: '#2e353b', trim: '#a85c49' },
+  { x: 41.31, z: 23.8, door: 2.85, height: 3.35, paint: '#9aa0a8', roof: '#2b313c', trim: '#d9a438' },
 ]
 
 // The folds and reflections share a painting across panes. Frames, sills and
 // shutters stand proud of the glass so they also read from down the sidewalk.
-function curtains(fabric: string) {
+function curtains(fabric: string, warm = true) {
   return texture(512, 256, (c) => {
     const glass = c.createLinearGradient(0, 0, 0, 256)
-    glass.addColorStop(0, '#427893')
-    glass.addColorStop(0.58, '#95dded')
-    glass.addColorStop(1, '#5e9fb7')
+    if (warm) {
+      glass.addColorStop(0, '#c86f2d')
+      glass.addColorStop(0.45, '#ffbe55')
+      glass.addColorStop(1, '#ffe596')
+    } else {
+      glass.addColorStop(0, '#29445c')
+      glass.addColorStop(0.55, '#46738c')
+      glass.addColorStop(1, '#263c50')
+    }
     c.fillStyle = glass
     c.fillRect(0, 0, 512, 256)
     for (let i = 0; i < 2; i++) {
@@ -33,21 +38,21 @@ function curtains(fabric: string) {
       }
       c.fillStyle = fabric
       c.fill(new Path2D('M0 0 H235 Q204 100 74 168 Q105 205 114 256 H0Z'))
-      c.fillStyle = '#55395c40'
+      c.fillStyle = '#251a2e55'
       c.fill(
         new Path2D(
           'M65 0 Q68 78 39 166 Q102 82 90 0 M163 0 Q149 71 60 162 Q161 83 180 0 M58 173 L79 256 H52Z',
         ),
       )
-      c.fillStyle = '#f6a452'
+      c.fillStyle = '#ffd60a'
       c.fillRect(0, 161, 80, 11)
       c.restore()
     }
-    c.fillStyle = '#fcffff70'
+    c.fillStyle = warm ? '#fff8d465' : '#8ef7ff45'
     c.fill(
       new Path2D('M55 256 L308 0 H358 L103 256 M135 256 L390 0 H405 L150 256 M332 256 L512 76 V102 L358 256'),
     )
-    c.fillStyle = '#36234246'
+    c.fillStyle = '#1b1a2960'
     c.fillRect(0, 0, 512, 24)
   })
 }
@@ -56,7 +61,7 @@ export type Puff = (x: number, y: number, z: number, r: number, h: number, d: nu
 
 export function houseDetails(shop: Workshop, facing: 1 | -1) {
   const { box, cylinder, part, decal } = shop
-  const glass = [curtains('#ffebae'), curtains('#fff9dc'), curtains('#7ddacc')]
+  const glass = [curtains('#6b4d5a', true), curtains('#3f5866', true), curtains('#433e54', false)]
   function windowAt(
     x: number,
     y: number,
@@ -68,7 +73,8 @@ export function houseDetails(shop: Workshop, facing: 1 | -1) {
   ) {
     box(x, y - 0.07, z + facing * 0.05, w + 0.24, 1.66, 0.14, shadow)
     box(x, y, z + facing * 0.12, w + 0.17, 1.59, 0.12, ivory)
-    decal(x, y, z + facing * 0.19, w, 1.41, facing === 1 ? 0 : Math.PI, glass[fabric])
+    const pane = decal(x, y, z + facing * 0.19, w, 1.41, facing === 1 ? 0 : Math.PI, glass[fabric])
+    if (fabric < 2) pane.material.emissive.set('#ff9e3d').multiplyScalar(0.55)
     const panes = w > 2.45 ? 3 : 2
     for (let i = 1; i < panes; i++)
       box(x + w * (i / panes - 0.5), y, z + facing * 0.22, 0.059, 1.45, 0.07, ivory)
@@ -230,7 +236,7 @@ export function frontRow(shop: Workshop, puff: Puff) {
     oval(x - 0.43, 1.35, z - 0.381, 0.082, 0.082, 0.085, gold)
     box(x, 1.31, z - 0.323, 0.45, 0.087, 0.088, gold)
     box(x + 0.947, 2.042, z - 0.25, 0.25, 0.427, 0.22, shadow)
-    box(x + 0.947, 2.042, z - 0.283, 0.214, 0.314, 0.225, '#ffe898')
+    shop.light(x + 0.947, 2.042, z - 0.283, 0.214, 0.314, 0.225, '#ffd478')
     cylinder(x + 0.947, 2.295, z - 0.228, 0.226, 0.139, shadow, 0.069)
     box(x, 2.716, z - 0.867, 2.949, 0.206, 1.95, roof)
     gable(x, 2.81, z - 1.828, 2.94, 0.97, 2.63, wall, roof)
@@ -306,22 +312,23 @@ export function frontRow(shop: Workshop, puff: Puff) {
     chimney(x + (index % 2 ? 3.12 : -3.24), height + 2.464, z + 2.148)
     entry(x + door, z, paint, roof, trim)
   }
-  // Set-back garage and a clear driveway for the family wagon.
+  // Set-back garage and a clear driveway for the cyber-yellow wagon.
   const x = 5.781,
     z = 24.247
   wagon(shop, x, 20.649)
-  box(x, 1.474, z + 3, 4.589, 2.95, 6, '#ffe2ac')
-  gable(x, 2.949, z, 4.589, 1.379, 6, '#ffcd85', lots[0].roof)
+  box(x, 1.474, z + 3, 4.589, 2.95, 6, '#5b6673')
+  gable(x, 2.949, z, 4.589, 1.379, 6, '#4e5966', lots[0].roof)
   for (let i = 0; i < 3; i++) box(x, 3.16 + 0.152 * i, z - 0.049, 0.871, 0.089, 0.129, shadow)
-  box(x, 1.35, z - 0.069, 3.96, 2.71, 0.169, ivory)
+  box(x, 1.35, z - 0.069, 3.96, 2.71, 0.169, '#2b313d')
   box(x, 1.296, z - 0.17, 3.704, 2.59, 0.065, shadow)
-  for (let i = 0; i < 5; i++) box(x, 0.253 + i * 0.514, z - 0.212, 3.633, 0.483, 0.064, '#71b6a8')
+  for (let i = 0; i < 5; i++) box(x, 0.253 + i * 0.514, z - 0.212, 3.633, 0.483, 0.064, '#3d4854')
   for (let i = -1; i <= 1; i++) {
-    box(x + i * 1.115, 2.306, z - 0.264, 0.894, 0.354, 0.068, ivory)
-    box(x + i * 1.115, 2.306, z - 0.309, 0.783, 0.267, 0.043, '#47758d')
+    box(x + i * 1.115, 2.306, z - 0.264, 0.894, 0.354, 0.068, '#2b313d')
+    shop.light(x + i * 1.115, 2.306, z - 0.309, 0.783, 0.267, 0.043, '#ffb85c')
   }
-  box(x, -0.023, (z + 17.75) / 2, 4.076, 0.042, z - 17.75, '#eacaaa')
-  for (const v of [19.68, 21.58, 23.48]) box(x, 0, v, 4.076, 0.004, 0.024, '#987880')
+  shop.light(x, 2.79, z - 0.17, 3.82, 0.065, 0.065, '#00f5d4')
+  box(x, -0.023, (z + 17.75) / 2, 4.076, 0.042, z - 17.75, '#7c818a')
+  for (const v of [19.68, 21.58, 23.48]) box(x, 0, v, 4.076, 0.004, 0.024, '#4e535e')
 }
 
 export function gardens(shop: Workshop, puff: Puff) {
@@ -352,8 +359,9 @@ export function gardens(shop: Workshop, puff: Puff) {
     }
     part(bud, gold, new T.Matrix4().makeScale(0.04, 0.04, 0.04).setPosition(x, h + 0.022, z - 0.025))
   }
-  // Short runs of pickets follow the individual planting beds, behind the public walk.
-  for (const [x, w] of [
+  // Short runs of fences in natural wood, graphite and light concrete.
+  const fenceTones = ['#9c6b46', '#383f4b', '#98a0a8']
+  for (const [fi, [x, w]] of ([
     [-16.49, 6.17],
     [-9.062, 3.546],
     [0.866, 3.978],
@@ -362,21 +370,23 @@ export function gardens(shop: Workshop, puff: Puff) {
     [28.936, 5.134],
     [-24.18, 3.615],
     [39.277, 5.369],
-  ]) {
+  ] as const).entries()) {
     const z = 18.308
-    for (const y of [0.231, 0.543]) box(x, y, z + 0.058, w, 0.079, 0.077, '#cf986c')
+    const picket = fenceTones[fi % fenceTones.length]
+    const railTone = fi % 3 === 1 ? '#262b34' : '#6c4d3a'
+    for (const y of [0.231, 0.543]) box(x, y, z + 0.058, w, 0.079, 0.077, railTone)
     for (const s of [-1, 1]) {
       const u = x + (s * w) / 2
-      box(u, 0.474, z, 0.149, 0.95, 0.156, ivory)
-      box(u, 0.943, z, 0.215, 0.081, 0.217, ivory)
-      cylinder(u, 1.04, z, 0.109, 0.131, ivory, 0.015)
+      box(u, 0.474, z, 0.149, 0.95, 0.156, picket)
+      box(u, 0.943, z, 0.215, 0.081, 0.217, '#2a303b')
+      cylinder(u, 1.04, z, 0.109, 0.131, fi % 2 ? '#ffd60a' : '#00f5d4', 0.015)
     }
     const n = Math.round(w / 0.235)
     for (let i = 1; i < n; i++) {
       const u = x + w * (i / n - 0.5),
         h = 0.89 - 0.187 * Math.sin((Math.PI * i) / n)
-      box(u, h / 2, z, 0.146, h, 0.071, ivory, 0, 0, false)
-      box(u, h, z, 0.103, 0.103, 0.069, ivory, 0.785, 0, false)
+      box(u, h / 2, z, 0.146, h, 0.071, picket, 0, 0, false)
+      box(u, h, z, 0.103, 0.103, 0.069, picket, 0.785, 0, false)
     }
     for (let i = 0; i < w / 0.58; i++) {
       const u = x - w / 2 + 0.24 + i * 0.58,
@@ -463,7 +473,7 @@ export function gardens(shop: Workshop, puff: Puff) {
   for (let i = 0; i < 196; i++) {
     const x = -4.89 + 31.71 * ((i * 0.618034) % 1),
       z = 5.81 + 3.785 * ((i * 0.41385) % 1)
-    if (Math.abs(x) < 2.64 || Math.abs(x - 15.45) < 1.07 || disturbedGrass(x, z)) continue
+    if (Math.abs(x) < 2.64 || Math.abs(x - 15.45) < 1.07) continue
     patch(
       x,
       z,

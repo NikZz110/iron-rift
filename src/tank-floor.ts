@@ -9,32 +9,32 @@ export function tankFloor(c: CanvasRenderingContext2D,
   c.beginPath()
   c.rect(7.08, -9.42, 7.92, 9.84)
   c.clip()
-  c.fillStyle = '#141e27'
+  c.fillStyle = '#171b24'
   c.fillRect(7, -9.5, 8, 10)
   for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) {
-    c.fillStyle = (i + j) % 2 ? '#364650' : '#32434d'
+    c.fillStyle = (i + j) % 2 ? '#343b4a' : '#2e3543'
     c.fillRect(7.09 + i * 2.64, -9.41 + j * 2.46, 2.622, 2.442)
   }
   // Thin leading edges on the slabs and a few irregular scratches catch
   // the light. Leave the route between the two doors unmarked.
   for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) {
     const x = 7.09 + i * 2.64, z = -9.41 + j * 2.46
-    c.fillStyle = '#66818a'
+    c.fillStyle = '#5c6678'
     c.fillRect(x, z, 2.62, 0.013)
     c.fillRect(x, z, 0.013, 2.44)
     for (const u of [0.072, 2.53]) for (const v of [0.072, 2.35]) {
-      c.fillStyle = '#172535'
+      c.fillStyle = '#1a1e28'
       c.fillRect(x + u, z + v, 0.037, 0.036)
     }
     for (let n = 0; n < 6; n++) {
       const t = 341 * i + 71 * j + n * 2.7
-      c.fillStyle = n % 2 ? '#0d192440' : '#82989940'
+      c.fillStyle = n % 2 ? '#0d101840' : '#fcee0926'
       c.fillRect(x + 1.18 + Math.sin(t), z + 1.17 + Math.cos(t * 3), 0.13 + 0.11 * Math.sin(t * 5), 0.012)
     }
   }
-  pool(11, -7.7, 5, 4, '#73daf154')
-  pool(tank.x, tank.z, 3.6, 3.7, '#63e8df63')
-  pool(10.2, -0.92, 1.53, 1.43, '#ff962e4f')
+  pool(11, -7.7, 5, 4, '#00f5d442')
+  pool(tank.x, tank.z, 3.6, 3.7, '#00f5d455')
+  pool(10.2, -0.92, 1.53, 1.43, '#fcee0945')
   for (const [x, z, w, d] of [[7.31, -4.5, 1.9, 8], [14.61, -6.99, 2.39, 5.85],
     [9.18, -0.93, 1.56, 1.49], [9.42, -8.19, 2.05, 2.23], [12.87, -6.35, 0.92, 1.6],
     [tank.x, tank.z, 1.96, 1.98]]) pool(x, z, w, d, '#07101cef')

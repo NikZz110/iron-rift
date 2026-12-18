@@ -21,11 +21,11 @@ export const balcony: Solid = [
   'balcony',
 ]
 
-export const blush = '#eea899',
-  shellPink = '#f3ddd4',
-  straw = '#f9dc91',
-  hall = '#f4bbac',
-  outside = '#3b404c'
+export const blush = '#b3a34a',
+  shellPink = '#4b366e',
+  straw = '#234a5c',
+  hall = '#c4bdb0',
+  outside = '#4a5160'
 type Axis = 'x' | 'z'
 type Opening = [center: number, width: number, kind: 'door' | 'window' | 'balcony']
 export const partitions: { solid: Solid; axis: Axis; negative: string; positive: string }[] = []
@@ -66,10 +66,10 @@ function wall(
     kind,
     color:
       negative === shellPink || positive === shellPink
-        ? '#589eb2'
+        ? '#2a243b'
         : negative === straw
-          ? '#ad7046'
-          : '#fff3d4',
+          ? '#8c5a35'
+          : '#5a4534',
   })
   const a = center - width / 2,
     b = center + width / 2

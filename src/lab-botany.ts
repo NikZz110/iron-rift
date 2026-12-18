@@ -10,8 +10,8 @@ import { casing, escapee, extractor, lampSwitch, nutrientStation } from './botan
 import { nurseries } from './botany-racks'
 import { floorGrate, growBeds, pitcherBed, plantLadder } from './underground-plan'
 
-const iron = '#26363d', steel = '#557678', lip = '#96ae9e', black = '#111c26'
-const ice = '+#a8fff5', amber = '+#ffac49', violet = '+#9b69f5', half = Math.PI / 2
+const iron = '#252a34', steel = '#3c4557', lip = '#7d8796', black = '#171b24'
+const ice = '+#00f5d4', amber = '+#fcee09', violet = '+#ff2e97', half = Math.PI / 2
 
 export function plantFloor(c: CanvasRenderingContext2D,
   pool: (x: number, z: number, w: number, d: number, color: string) => void) {
@@ -19,20 +19,20 @@ export function plantFloor(c: CanvasRenderingContext2D,
   c.beginPath()
   c.rect(7.08, -19.5, 7.92, 9.92)
   c.clip()
-  c.fillStyle = '#425354'
+  c.fillStyle = '#252a34'
   c.fillRect(7, -19.5, 8, 10)
   for (const [x, z, w, d] of [[7.19, -19.29, 3.78, 4.86], [11.16, -19.29, 3.68, 4.86],
     [7.19, -14.21, 3.78, 4.51], [11.16, -14.21, 3.68, 4.51]]) {
-    c.fillStyle = '#637575'
+    c.fillStyle = '#384050'
     c.fillRect(x, z, w, d)
-    c.fillStyle = '#56696b'
+    c.fillStyle = '#2e3543'
     c.fillRect(x + 0.159, z + 0.159, w - 0.318, d - 0.318)
   }
-  pool(11, -14, 5, 7, '#c6fff542')
+  pool(11, -14, 5, 7, '#00f5d438')
   for (const { x, z, width, yaw } of growBeds) {
-    pool(x, z, yaw ? 1.94 : width, yaw ? width : 1.94, '#081125fe')
+    pool(x, z, yaw ? 1.94 : width, yaw ? width : 1.94, '#0d1018fe')
     pool(x + 0.49 * Math.sin(yaw), z + 0.49 * Math.cos(yaw),
-      yaw ? 0.99 : width * 0.71, yaw ? width * 0.71 : 0.99, '#7622f4a1')
+      yaw ? 0.99 : width * 0.71, yaw ? width * 0.71 : 0.99, '#ff2e9766')
   }
   pool(pitcherBed.x, pitcherBed.z, 1.71, 1.6, '#101029fd')
   pool(pitcherBed.x - 0.705, pitcherBed.z + 0.715, 0.432, 0.407, '#0f1421f7')
@@ -70,9 +70,9 @@ function growLamp(room: T.Group) {
     box(0.677 * Math.sin(a), 3.645, 0.677 * Math.cos(a), 0.059, 0.071, 0.018, amber, a)
     if (!(i % 2)) box(0.665 * Math.sin(a), 3.832, 0.665 * Math.cos(a), 0.025, 0.212, 0.021, black, a)
   }
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4, r = 0.567 + 0.063 * Math.sin(i * 5)
-    drum(r * Math.sin(a), 0.296, r * Math.cos(a), 0.071, 0.039, i % 2 ? '#67442e' : '#37221e', 0.036, 6)
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6
+    drum(0.62 * Math.sin(a), 0.296, 0.62 * Math.cos(a), 0.042, 0.044, i % 2 ? '#c47843' : '#fcee09', 0.034, 6)
   }
   finish(true)
   const bulb = new T.Mesh(new T.CylinderGeometry(0.558, 0.558, 0.04, 40), new T.MeshBasicMaterial())
@@ -98,9 +98,9 @@ function canopy(room: T.Group) {
   for (let i = -2; i < 2; i++) {
     const z = (i + 0.5) * 2.035
     for (const x of [-2.32, 0, 2.32]) {
-      box(x, 3.974, z, 2.301, 0.045, 2.026, i % 2 ? '+#86c7d0' : '+#83c3cc')
-      box(x + 0.017, 3.946, z, 2.253, 0.009, 0.138, '+#9bddde', -0.317)
-      box(x - 0.033, 3.946, z + 0.153, 2.253, 0.009, 0.027, '+#acf6ea', -0.317)
+      box(x, 3.974, z, 2.301, 0.045, 2.026, i % 2 ? '+#2c3342' : '+#252a34')
+      box(x + 0.017, 3.946, z, 2.253, 0.009, 0.138, '+#fcee09', -0.317)
+      box(x - 0.033, 3.946, z + 0.153, 2.253, 0.009, 0.027, '+#00f5d4', -0.317)
     }
     for (const x of [-1.16, 1.16]) box(x, 3.949, z, 0.029, 0.026, 2.035, steel)
   }
@@ -132,16 +132,16 @@ function canopy(room: T.Group) {
     pipe(k, [[x + 0.32, 1.23, 4.85], [x + 0.32, 1.257, 4.769], [x + 0.32, 1.464, 4.769],
       [x + 0.32, 1.49, 4.85]], 0.018, lip)
   }
-  // The spare watering line hangs from a hub beside the west rack.
+  // Coiled high-voltage power cable reel on the south wall (replaces garden hose).
   const x = -2.104
   for (let i = 0; i < 4; i++)
-    k.part(new T.TorusGeometry(0.271 + i * 0.043, 0.024, 8, 40), '#36766e', x, 1.725, 4.68 - i * 0.009)
+    k.part(new T.TorusGeometry(0.271 + i * 0.043, 0.024, 8, 40), i % 2 ? '#fcee09' : '#252a34', x, 1.725, 4.68 - i * 0.009)
   for (const a of [0, half]) box(x, 1.725, 4.746, 0.869, 0.061, 0.061, iron, 0, a)
   disc(k, x, 1.725, 4.722, 0.225, 0.266, iron)
   disc(k, x, 1.725, 4.581, 0.184, 0.034, steel)
-  disc(k, x, 1.725, 4.546, 0.088, 0.052, '#c68940', 8)
+  disc(k, x, 1.725, 4.546, 0.088, 0.052, '#c47843', 8)
   pipe(k, [[x - 0.369, 1.562, 4.654], [x - 0.393, 1.371, 4.626], [x - 0.116, 1.261, 4.63],
-    [x + 0.337, 1.268, 4.588], [x + 0.59, 1.425, 4.662]], 0.024, '#36766e')
+    [x + 0.337, 1.268, 4.588], [x + 0.59, 1.425, 4.662]], 0.024, '#fcee09')
   k.drum(x + 0.59, 1.523, 4.662, 0.043, 0.249, iron)
   box(x + 0.59, 1.51, 4.759, 0.119, 0.062, 0.214, steel)
   k.drum(x + 0.59, 1.651, 4.662, 0.049, 0.084, '#cb8f44', 0.098)
@@ -174,18 +174,7 @@ function service(room: T.Group) {
     }
     k.box(0, y + 0.031, 0, 0.609, 0.021, 0.091, lip)
   }
-  // A runner has wound itself around one stile from the ceiling hatch.
-  const vine = Array.from({ length: 41 }, (_, i) => {
-    const a = i * 0.42
-    const x = -0.355 + Math.sin(a) * 0.093, y = 3.784 - i * 0.038, z = Math.cos(a) * 0.113
-    if (i % 5 === 2) {
-      const side = i % 2 ? -1 : 1
-      k.oval(x + 0.066 * side, y - 0.058, z, 0.113, 0.043, 0.029, i % 3 ? '#41834b' : '#89ae32', -side * 0.69)
-      k.oval(x + 0.064 * side, y - 0.053, z + 0.026, 0.083, 0.004, 0.005, '#b8cc65', -side * 0.69)
-    }
-    return [x, y, z]
-  })
-  k.part(new T.TubeGeometry(new T.CatmullRomCurve3(vine.map(p => new T.Vector3(...p))), 80, 0.014, 6), '#578231', 0, 0, 0)
+  // Clean ladder stiles without the old ceiling vine.
   k.finish(true)
   const g = kit(mount(room, 'Service grate', floorGrate.x, 0, floorGrate.z))
   // The continuous ring wraps down into the shaft. Cool return lines

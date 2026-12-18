@@ -5,10 +5,10 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { kit, mount, pipe, type Kit } from './lab-kit'
 
-const copper = '#c38646'
+const copper = '#c47843'
 const half = Math.PI / 2
-const ink = '#101822', iron = '#2c3b48', silver = '#82979b', steel = '#51646b'
-const blue = '#367fa9', amber = '+#ffb556', yellow = '#efa735', cyan = '+#66deed'
+const ink = '#171b24', iron = '#252a34', silver = '#7d8796', steel = '#3b4354'
+const blue = '#fcee09', amber = '+#fcee09', yellow = '#ffd60a', cyan = '+#00f5d4'
 
 function dial(parent: T.Group, x: number, y: number, z: number, scale = 1) {
   const unit = mount(parent, 'Pressure gauge', x, y, z)

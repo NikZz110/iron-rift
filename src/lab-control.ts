@@ -11,8 +11,8 @@ import { controlEquipment } from './control-equipment'
 import { projection } from './control-projection'
 import { controlChair, fixtures } from './underground-plan'
 
-const ink = '+#101323', steel = '#45506a', trim = '#667e96', red = '+#ee4953', cold = '+#98edff'
-const armor = '#2c374f'
+const ink = '+#141720', steel = '#3b4354', trim = '#7d8796', red = '+#ff2e97', cold = '+#00f5d4'
+const armor = '#252a34'
 const half = Math.PI / 2
 type Pool = (x: number, z: number, w: number, d: number, color: string) => void
 
@@ -194,7 +194,7 @@ function returnPassage(room: T.Group, k: Kit) {
     sign.rotation.y = s * half
     room.add(sign)
     const letters = kit(sign)
-    lettering(letters, s > 0 ? 'MAIN LAB' : 'CONTROL', 0, 0, 0, 0.143, '+#cbfaff')
+    lettering(letters, s > 0 ? 'WORKSHOP' : 'CORE CTRL', 0, 0, 0, 0.125, '+#fcee09')
     letters.finish()
     for (const t of [-1, 1]) {
       const u = z + t * 1.024

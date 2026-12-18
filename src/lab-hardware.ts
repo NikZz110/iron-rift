@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { kit, mount, pipe, vessel, type Kit } from './lab-kit'
 import { disc } from './lab-instruments'
-import { preserve, still } from './lab-samples'
+import { buildCableSpool, buildCrystalBox, buildFlightCase, buildShelfAmp } from './kulibin-props'
 import { texture } from './workshop'
 import type { FieldBook } from './lab-notes'
 
@@ -146,25 +146,18 @@ function sampleLamp(parent: T.Group, k: Kit) {
   lamp.oval(0, -0.062, 0, 0.061, 0.033, 0.061, '+#fff1c1')
   lamp.finish()
 
-  // Backlit specimen slide. A small knot of tendrils matches the monitor.
+  // Backlit portal capacitor crystal under the task lamp (replacing the old eyeball jar).
   const x = 1.087, z = 0.171
   drum(x, 1.187, z, 0.104, 0.048, rubber)
   drum(x, 1.229, z, 0.084, 0.04, brass)
-  drum(x, 1.25, z, 0.067, 0.012, '+#ffcf6a')
-  vessel(parent, 0.063, 0.286, '#ffc14c', false).position.set(x, 1.248, z)
+  drum(x, 1.25, z, 0.067, 0.012, '+#00f5d4')
+  vessel(parent, 0.063, 0.286, '#00f5d4', false).position.set(x, 1.248, z)
   drum(x, 1.529, z, 0.068, 0.021, brass)
   drum(x, 1.553, z, 0.061, 0.027, steel)
   drum(x, 1.577, z, 0.054, 0.025, rubber)
   drum(x, 1.594, z, 0.026, 0.014, brass)
-  k.oval(x, 1.428, z, 0.042, 0.048, 0.041, '#db8443')
-  k.oval(x, 1.428, z + 0.029, 0.026, 0.03, 0.019, '+#ffeb91')
-  k.oval(x + 0.008, 1.432, z + 0.044, 0.011, 0.017, 0.008, ink)
-  for (let i = -1; i <= 1; i++) {
-    const u = x + 0.022 * i
-    pipe(k, [[u, 1.41, z], [u + 0.014, 1.363, z], [u - 0.012, 1.324, z + 0.016],
-      [u + 0.009, 1.289 + 0.017 * i, z]], 0.006, '#c6663e')
-    part(new T.SphereGeometry(0.008, 8, 6), '+#ffde78', u, 1.486 + 0.015 * i, z - 0.026)
-  }
+  part(new T.OctahedronGeometry(0.046, 0).scale(0.85, 1.65, 0.85), '+#00f5d4', x, 1.4, z, 0.4)
+  part(new T.TorusGeometry(0.052, 0.007, 6, 16), '+#fcee09', x, 1.4, z, 0, 0, half)
 }
 
 // The service cavity between the monitor and the jar is visible from
@@ -198,12 +191,11 @@ export function diagnostics(parent: T.Group, k: Kit) {
     box(-0.946, 1.185 + 0.047 * i, 0.105, 0.427, 0.042, 0.415, [ink, '#d6c494', '#925645'][i], i * 0.11)
 }
 
-// The trolley sits tight against the original recovery wall, outside the
-// two-metre walk from A1. Its outer dimensions also define the collider.
-export function trolley(parent: T.Group, book: FieldBook) {
+// Kulibin touring gear cart (flight cases, spare combo amp, cable spools & crystal cells).
+export function trolley(parent: T.Group, _book: FieldBook) {
   const cart = mount(parent, 'Recovery supplies', -2.104, 0, 8.066, Math.PI)
   const k = kit(cart)
-  const { box, drum, part } = k
+  const { box, drum } = k
   for (const s of [-1, 1]) for (const t of [-1, 1]) {
     const x = s * 0.564, z = t * 0.243
     disc(k, x, 0.107, z, 0.098, 0.074, ink)
@@ -213,38 +205,25 @@ export function trolley(parent: T.Group, book: FieldBook) {
     drum(x, 1.17, z, 0.047, 0.102, brass)
   }
   for (const y of [0.286, 0.853, 1.09]) {
-    box(0, y, 0, 1.284, 0.069, 0.662, enamel)
+    box(0, y, 0, 1.284, 0.069, 0.662, '#252a34')
     box(0, y + 0.035, -0.302, 1.208, 0.145, 0.062, steel)
-    box(0, y + 0.04, 0.311, 1.231, 0.067, 0.042, silver)
+    box(0, y + 0.04, 0.311, 1.231, 0.067, 0.042, '#fcee09')
   }
-  box(0, 0.973, 0, 1.193, 0.171, 0.593, ink)
-  for (const s of [-1, 1]) {
-    box(s * 0.29, 0.967, 0.293, 0.565, 0.145, 0.068, steel)
-    box(s * 0.29, 0.971, 0.35, 0.207, 0.031, 0.059, brass)
-    pipe(k, [[s * 0.565, 1.175, 0.239], [s * 0.566, 1.289, 0.208],
-      [s * 0.566, 1.289, -0.213], [s * 0.566, 1.176, -0.239]], 0.024, silver)
-  }
-  for (let i = 0; i < 3; i++) {
-    const x = -0.404 + 0.365 * i
-    drum(x, 0.527, 0.012, 0.12, 0.42, ['#896077', '#947054', steel][i], 0.105)
-    drum(x, 0.75, 0.012, 0.099, 0.041, ink)
-    for (const y of [0.367, 0.673]) drum(x, y, 0.012, 0.125, 0.028, silver)
-    book.tag(cart, 8 + i, x, 0.536, 0.13, 0.175, 0.046 * i)
-  }
-  still(k, -0.338, 1.128, 0.022, '#974d82')
-  for (let i = 0; i < 3; i++) {
-    part(new T.CylinderGeometry(0.063, 0.063, 0.341, 14), ['#eee1bc', '#82adac', '#ebe9d8'][i],
-      0.262, 1.187 + i * 0.111, -0.072, 0, half)
-    disc(k, 0.266, 1.187 + i * 0.111, 0.006, 0.026, 0.022, '#b57550')
-  }
-  // An amber-lit specimen shelf, bolted into the bay above the cart.
+  // Lower shelf: touring flight case + cable spool
+  buildFlightCase(k, -0.22, 0.32, 0, 0.72, 0.44, 0.5, 0, '#fcee09')
+  buildCableSpool(k, 0.36, 0.32, 0, 0.18, '#c47843')
+  // Top shelf: compact guitar combo amp + toolbox
+  buildShelfAmp(k, -0.26, 1.125, 0, 0.62, 0.42, 0.44, 0.06, '#fcee09')
+  buildFlightCase(k, 0.34, 1.125, 0, 0.46, 0.28, 0.38, -0.08, '#00f5d4')
+  // Wall-mounted stage-gear shelf above the cart (replacing amber slug jars).
   box(0, 2.277, -0.353, 1.459, 1.133, 0.147, ink)
-  for (const y of [1.799, 2.791]) box(0, y, -0.131, 1.406, 0.075, 0.491, steel)
+  for (const y of [1.799, 2.791]) box(0, y, -0.131, 1.406, 0.075, 0.491, '#252a34')
   for (const s of [-1, 1]) {
-    box(s * 0.664, 2.298, -0.142, 0.087, 0.986, 0.455, enamel)
-    box(s * 0.567, 2.686, 0.054, 0.289, 0.105, 0.088, enamel, 0, -s * 0.83)
+    box(s * 0.664, 2.298, -0.142, 0.087, 0.986, 0.455, '#2b313e')
   }
-  box(0, 2.735, -0.126, 0.845, 0.043, 0.163, '+#ffcf73')
-  for (let i = 0; i < 3; i++) preserve(k, -0.39 + 0.39 * i, 1.84, -0.092, i, true)
+  box(0, 2.735, -0.126, 0.845, 0.043, 0.163, '+#fcee09')
+  buildCrystalBox(k, -0.4, 1.84, -0.12, 0.34, 0.1, '+#00f5d4')
+  buildFlightCase(k, 0.08, 1.84, -0.12, 0.48, 0.32, 0.36, 0, '#ff2e97')
+  buildCableSpool(k, 0.48, 1.84, -0.12, 0.13, '#fcee09')
   k.finish()
 }

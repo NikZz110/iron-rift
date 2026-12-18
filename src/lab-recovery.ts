@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { aerate, kit, mount, pipe, taper, vessel, type Kit } from './lab-kit'
+import { aerate, kit, mount, pipe, vessel, type Kit } from './lab-kit'
 import { disc, knob } from './lab-instruments'
+import { buildDrumKitRepair, buildElectricGuitar } from './kulibin-props'
 
-const dark = '#111a2b', armor = '#3a5061', silver = '#93b0b6', aqua = '+#71fce1'
-const brass = '#c99a56', half = Math.PI / 2
+const dark = '#181c24', armor = '#2b313e', silver = '#848fa3', aqua = '+#00f5d4'
+const brass = '#c47843', half = Math.PI / 2
 
 export function recovery(parent: T.Group) {
   const suite = mount(parent, 'Recovery bays', 0, 0, 0)
@@ -12,26 +13,32 @@ export function recovery(parent: T.Group) {
   const { box, drum } = k
   const critters: T.Group[] = []
   const streams = [] as Array<(time: number) => void>
-  for (const x of [-0.2, 2.5]) {
-    const light = x < 0 ? '+#5bfdef' : '+#95ffb5'
-    box(x, 1.47, 8.263, 2.08, 2.94, 0.461, armor)
-    box(x, 1.501, 8.014, 1.936, 2.624, 0.076, dark)
-    for (const s of [-1, 1]) {
-      box(x + s * 0.836, 1.426, 7.964, 0.05, 2.21, 0.084, light)
-      for (let i = 0; i < 7; i++) box(x + s * 0.683, 0.731 + i * 0.268, 7.942, 0.17, 0.056, 0.071, armor)
-    }
-    for (const y of [0.194, 2.688]) {
-      drum(x, y, 7.662, 0.766, 0.352, dark, 0.794, 12)
-      drum(x, y, 7.662, 0.8, 0.067, armor, 0.806, 12)
-      drum(x, y + (y < 1 ? 0.184 : -0.184), 7.662, 0.661, 0.035, light)
-    }
-    vessel(suite, 0.655, 2.149, light.slice(1), false).position.set(x, 0.37, 7.662)
-    streams.push(aerate(suite, x, 0.406, 7.662, 0.563, 2.063, light.slice(1)))
-    critters.push(jelly(suite, x))
-    plumbing(k, x, light)
+  // Left bay (-0.2): Alien Portal Artifact Stabilizer Chamber (turquoise crystal in copper rings).
+  const x = -0.2
+  const light = '+#00f5d4'
+  box(x, 1.47, 8.263, 2.08, 2.94, 0.461, armor)
+  box(x, 1.501, 8.014, 1.936, 2.624, 0.076, dark)
+  for (const s of [-1, 1]) {
+    box(x + s * 0.836, 1.426, 7.964, 0.05, 2.21, 0.084, light)
+    for (let i = 0; i < 7; i++) box(x + s * 0.683, 0.731 + i * 0.268, 7.942, 0.17, 0.056, 0.071, armor)
   }
+  for (const y of [0.194, 2.688]) {
+    drum(x, y, 7.662, 0.766, 0.352, dark, 0.794, 12)
+    drum(x, y, 7.662, 0.8, 0.067, armor, 0.806, 12)
+    drum(x, y + (y < 1 ? 0.184 : -0.184), 7.662, 0.661, 0.035, light)
+  }
+  vessel(suite, 0.655, 2.149, light.slice(1), false).position.set(x, 0.37, 7.662)
+  streams.push(aerate(suite, x, 0.406, 7.662, 0.563, 2.063, light.slice(1)))
+  critters.push(jelly(suite, x))
+  plumbing(k, x, light)
+
+  // Right bay (+2.5): FULL DRUM KIT REPAIR ZONE (kick drum, snare on stand, floor tom, crash & ride cymbals)!
+  box(2.5, 1.47, 8.38, 2.08, 2.94, 0.22, dark)
+  box(2.5, 2.75, 8.25, 1.92, 0.08, 0.06, '+#fcee09')
+  buildDrumKitRepair(suite, 2.5, 0, 7.62, Math.PI)
+
   const pulse = bedside(suite)
-  table(k)
+  table(suite, k)
   lamp(suite, k)
   k.finish(true)
   return (time: number) => {
@@ -45,106 +52,57 @@ export function recovery(parent: T.Group) {
   }
 }
 
-function table(k: Kit) {
+function table(suite: T.Group, k: Kit) {
   const { drum, part, box } = k
   const x = 1.58, z = 6.25
+  // Kulibin Heavy-Duty Repair Workbench with electric guitar & open tube amp chassis!
   drum(x, 0.071, z, 0.483, 0.142, dark, 0.38)
   drum(x, 0.431, z, 0.264, 0.713, silver, 0.226)
-  for (const y of [0.21, 0.597, 0.711]) drum(x, y, z, 0.287, 0.073, armor)
-  // Tilt just the head section. The rail pivots and seat stay level.
-  for (let i = -1; i <= 1; i++) {
-    const tilt = i === 1 ? -0.49 : 0
-    const y = 0.822 + (i === 1 ? 0.138 : 0), v = z + i * 0.64
-    part(new RoundedBoxGeometry(1.039, 0.154, 0.643, 2, 0.044), armor, x, y, v, 0, 0, tilt)
-    part(new RoundedBoxGeometry(0.962, 0.136, 0.616, 2, 0.052), '#398d89',
-      x, y + 0.119, v + 0.124 * Math.sin(tilt), 0, 0, tilt)
-    part(new RoundedBoxGeometry(0.95, 0.106, 0.606, 2, 0.043), '#60baaa',
-      x, y + 0.158, v + 0.167 * Math.sin(tilt), 0, 0, tilt)
+  for (const y of [0.21, 0.597, 0.711]) drum(x, y, z, 0.287, 0.073, '#fcee09')
+  // Flat industrial repair deck & cyber-yellow anti-static mat.
+  part(new RoundedBoxGeometry(1.06, 0.14, 1.92, 2, 0.04), armor, x, 0.84, z)
+  part(new RoundedBoxGeometry(0.96, 0.03, 1.82, 1, 0.01), '#252a34', x, 0.925, z)
+  box(x, 0.942, z, 0.84, 0.008, 1.66, '#fcee09')
+  // Detailed Metal Electric Guitar lying on the workbench for repair!
+  buildElectricGuitar(suite, x - 0.14, 0.975, z + 0.16, 0.08, 0, 0, '#ff2e97', dark, aqua)
+  // Open Guitar Tube Amplifier Chassis beside the guitar with glowing orange vacuum valves.
+  const ax = x + 0.24, ay = 1.07, az = z + 0.44
+  box(ax, ay, az, 0.38, 0.24, 0.52, '#20242d')
+  box(ax - 0.195, ay, az, 0.015, 0.18, 0.46, '#fcee09')
+  for (let i = 0; i < 4; i++) {
+    const vz = az - 0.15 + i * 0.1
+    drum(ax + 0.02, ay + 0.17, vz, 0.026, 0.11, '+#ff9e3d', 0.024, 10)
+    drum(ax + 0.02, ay + 0.125, vz, 0.032, 0.024, brass, 0.032, 10)
   }
-  part(new RoundedBoxGeometry(0.659, 0.135, 0.309, 3, 0.064), '#e3efe1', x, 1.247, z + 0.65, 0, 0, -0.49)
-  // Repaired vinyl, a crooked split tied up with five short stitches.
-  pipe(k, [[1.14, 1.035, 5.52], [1.223, 1.035, 5.56], [1.29, 1.035, 5.537], [1.356, 1.035, 5.561]], 0.006, dark)
-  for (let i = 0; i < 5; i++)
-    box(1.184 + i * 0.035, 1.04, 5.548, 0.011, 0.009, 0.057 + 0.018 * Math.sin(i), '#ffdf9a', 0.23 + Math.sin(i) * 0.36)
+  box(ax, ay + 0.16, az + 0.18, 0.14, 0.11, 0.12, '#c47843')
+  // Side tool rails.
   for (const s of [-1, 1]) {
     const u = x + s * 0.535
-    for (const t of [-1, 1]) {
-      const v = z + t * 0.32
-      part(new T.CylinderGeometry(0.083, 0.083, 0.096, 16), dark, u, 0.826, v, 0, half)
-      part(new T.CylinderGeometry(0.037, 0.037, 0.106, 8), brass, u, 0.826, v, 0, half)
-      box(u, 0.978, v, 0.042, 0.266, 0.058, armor)
-    }
-    pipe(k, [[u, 0.94, z + 0.36], [u, 0.949, z - 0.45], [u, 0.99, z - 0.508],
-      [u, 1.119, z - 0.44], [u, 1.122, z + 0.37], [u, 1.064, z + 0.45], [u, 0.94, z + 0.36]], 0.032, silver)
-    part(new T.CylinderGeometry(0.041, 0.041, 0.278, 12), '#30485d', u, 1.127, z, 0, 0, half)
-    part(new T.CylinderGeometry(0.042, 0.042, 0.044, 12), brass, u, 1.128, z - 0.147, 0, 0, half)
+    pipe(k, [[u, 0.94, z + 0.75], [u, 0.94, z - 0.75]], 0.026, silver)
   }
   box(x, 0.812, 5.282, 0.51, 0.088, 0.046, dark)
-  for (let i = -1; i <= 1; i++) box(x + i * 0.113, 0.812, 5.253, 0.077, 0.032, 0.021, i ? aqua : '+#ffc460')
+  for (let i = -1; i <= 1; i++) box(x + i * 0.113, 0.812, 5.253, 0.077, 0.032, 0.021, i ? aqua : '+#fcee09')
 }
 
 function jelly(parent: T.Group, x: number) {
   const twin = x < 0
+  // Alien Portal Artifact & Resonant Coil Assemblies (replacing floating jellyfish).
   const body = mount(parent, twin ? 'Twin spot' : 'Crown jelly', x, 1.48, 7.65)
   const k = kit(body, true)
-  const hide = twin ? '#67cebf' : '#aedb72', shade = twin ? '#5589b7' : '#568e83'
-  const blaze = twin ? '#c5f8bc' : '#f2dc73'
-  const mantle = new T.SphereGeometry(1, 28, 20).scale(0.379, twin ? 0.426 : 0.336, 0.33)
-  k.part(mantle, hide, 0, 0.011, 0)
-  // Freckles follow the dome down toward the gills.
-  for (const s of [-1, 1]) for (let j = 0; j < 5; j++) {
-    const a = 0.64 + 0.192 * j, b = 0.51 + 0.16 * Math.sin(j * 3.8)
-    const r = 0.018 + (j % 3) * 0.008
-    k.oval(s * 0.379 * Math.sin(a) * Math.cos(b), 0.011 + (twin ? 0.426 : 0.336) * Math.sin(b),
-      -0.33 * Math.cos(a) * Math.cos(b), r, r * 0.91, r, j % 3 ? shade : blaze)
+  const core = twin ? '+#00f5d4' : '+#fcee09'
+  const accent = twin ? '+#ff2e97' : '+#ff9e3d'
+  k.part(new T.OctahedronGeometry(0.28, 0).scale(0.95, 1.85, 0.95), core, 0, 0.05, 0)
+  k.part(new T.TorusGeometry(0.42, 0.026, 10, 32), brass, 0, 0.05, 0, 0.45, 0.35, 0.2)
+  k.part(new T.TorusGeometry(0.48, 0.018, 8, 32), accent, 0, 0.05, 0, -0.5, 0.6, 0.4)
+  for (const s of [-1, 1]) {
+    k.drum(0, s * 0.58, 0, 0.28, 0.12, dark, 0.22, 12)
+    k.drum(0, s * 0.5, 0, 0.3, 0.04, '#c47843', 0.3, 16)
+    k.drum(0, s * 0.67, 0, 0.14, 0.07, core, 0.08, 10)
   }
-  for (let i = -3; i <= 3; i++) {
-    const a = i * 0.57
-    if (!twin) {
-      const u = Math.sin(a), v = Math.cos(a)
-      pipe(k, [[0.299 * u, 0.254 * v, 0], [0.382 * u, 0.349 * v, 0.043],
-        [0.514 * u, 0.502 * v, 0.008]], 0.026, hide)
-      k.oval(0.514 * u, 0.502 * v, 0.008, 0.058, 0.064, 0.055, shade)
-      k.oval(0.517 * u, 0.506 * v, -0.031, 0.044, 0.049, 0.024, blaze)
-      k.oval(0.514 * u, 0.506 * v, -0.052, 0.021, 0.029, 0.012, '#6d654b', -a)
-      k.oval(0.514 * u + 0.008, 0.517 * v, -0.065, 0.008, 0.009, 0.005, '+#fffddd')
-    }
-    const dx = 0.108 * i
-    k.oval(dx, -0.142, -0.202 * Math.cos(a), 0.111, 0.096, 0.121, shade)
-    const end = -0.684 + 0.128 * Math.sin(i * 5 + x)
-    const wave = 0.088 * Math.cos(i * 2.13 + x), depth = -0.09 + 0.079 * Math.sin(i * 7.52)
-    const path = [[dx, -0.132, depth], [dx * 1.15, -0.284, depth - 0.052],
-      [dx + wave, -0.414, depth], [dx * 1.15 + wave, end + 0.061, depth + 0.028],
-      [dx * 1.18, end, depth - 0.044]]
-    taper(k, path, twin ? 0.057 : 0.051, 0.013, i % 2 ? hide : shade)
-    k.oval(dx * 1.18, end, depth - 0.044, 0.021, 0.029, 0.022, blaze, wave * 7)
-    const arm = new T.CatmullRomCurve3(path.map(([x, y, z]) => new T.Vector3(x, y, z)))
-    for (let j = 0; j < 4; j++) {
-      const p = arm.getPointAt(0.34 + 0.117 * j), r = 0.02 - 0.0026 * j
-      k.oval(p.x, p.y, p.z - 2.1 * r, r, r, 0.011, blaze)
-      k.oval(p.x, p.y, p.z - 2.1 * r - 0.009, r * 0.49, r * 0.49, 0.005, shade)
-    }
-  }
-  if (twin) {
-    for (const s of [-1, 1]) for (let j = 0; j < 3; j++) {
-      const y = 0.108 - 0.107 * j
-      taper(k, [[s * 0.33, y, -0.022], [s * 0.439, y + 0.022, -0.062],
-        [s * (0.538 - 0.028 * j), y + 0.117 - 0.044 * j, -0.02]], 0.069, 0.004, j % 2 ? hide : shade)
-      k.oval(s * 0.395, y, -0.101, 0.039, 0.019, 0.015, blaze, s * 0.38)
-    }
-    for (let j = 0; j < 5; j++) {
-      const a = (j - 2) * 0.56
-      k.oval(0.23 * Math.sin(a), 0.256 + 0.082 * Math.cos(a), -0.194, 0.048, 0.032, 0.054, shade)
-    }
-  }
-  for (const u of twin ? [-0.143, 0.143] : [0]) {
-    const r = twin ? 0.135 : 0.194
-    k.oval(u, 0.069, -0.289, r * 1.11, r * 1.12, r * 0.78, shade)
-    k.part(new T.SphereGeometry(1, 24, 16).scale(r, r, r * 0.76), '#fff3a4', u, 0.072, -0.312)
-    k.oval(u - 0.014, 0.072, -0.306 - r * 0.66, r * 0.57, r * 0.81, 0.038, twin ? '#5084a1' : '#7b8b45')
-    k.oval(u - 0.014, 0.072, -0.308 - r * 0.73, r * 0.43, r * 0.69, 0.038, '#163342')
-    k.oval(u - 0.04, 0.045, -0.344 - r * 0.73, 0.008, 0.011, 0.006, '+#fffddd')
-    k.oval(u + 0.005, 0.126, -0.342 - r * 0.73, 0.021, 0.025, 0.012, '+#fffddd')
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2
+    k.drum(Math.sin(a) * 0.34, 0.05, Math.cos(a) * 0.34, 0.022, 0.98, armor, 0.022, 8)
+    k.oval(Math.sin(a) * 0.34, 0.05, Math.cos(a) * 0.34, 0.04, 0.09, 0.04, accent)
   }
   k.finish(true)
   return body

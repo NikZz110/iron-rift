@@ -10,8 +10,8 @@ import { tankArt, type TankArt } from './tank-art'
 import { disc, bezel, screw } from './lab-instruments'
 import { machinery } from './tank-machinery'
 
-const ink = '#101925', steel = '#455f69', rim = '#78969b', plate = '#293c4a'
-const cyan = '+#71f6fc', brass = '#e0aa48', half = Math.PI / 2
+const ink = '#171b24', steel = '#3c4557', rim = '#7d8796', plate = '#252a34'
+const cyan = '+#00f5d4', brass = '#fcee09', half = Math.PI / 2
 
 function chamber(room: T.Group) {
   const base = mount(room, 'Sampling chamber', tank.x, 0, tank.z)

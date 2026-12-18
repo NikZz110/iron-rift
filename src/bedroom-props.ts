@@ -13,14 +13,13 @@ import {
   trunk,
 } from './upstairs-plan'
 
-const wood = '#7e4539',
-  dark = '#343541',
-  cream = '#fff2d6',
-  gold = '#e6ac45',
-  turquoise = '#56a6a6',
-  red = '#b44343',
+const wood = '#3e2b26',
+  dark = '#22252f',
+  cream = '#2f333e',
+  gold = '#c79642',
+  red = '#5c2635',
   tau = Math.PI * 2
-const bags = ['#856097', '#d76475', '#e5b263', '#60949c', '#944662', '#79954c']
+const bags = ['#262934', '#4d2332', '#2a3548', '#33293c', '#45322b', '#1e212b']
 function handbag(shop: Workshop, x: number, y: number, z: number, index: number, w: number) {
   const tint = bags[index % bags.length]
   const h = w * (0.54 + 0.064 * (index % 3))
@@ -110,37 +109,37 @@ function beanbag(shop: Workshop, solid: Solid, tint: string) {
     shop.wire(
       Array.from({ length: 16 }, (_, j) => at((i * tau) / 6, 0.14 + j * 0.055).toArray()),
       0.005,
-      '#593658',
+      '#1a1c24',
     )
-  shop.oval(x, 0.481, z, 0.043, 0.015, 0.039, '#482b46')
+  shop.oval(x, 0.481, z, 0.043, 0.015, 0.039, '#191b23')
 }
 
 export function summerCollection(shop: Workshop) {
   const { box, oval, cylinder, wire } = shop
-  // Collection over the scalloped headboard. The bed faces the wardrobe.
-  box(17.029, 1.744, -12.912, 0.328, 0.068, 1.809, '#94433e')
+  // Shelf over the headboard & dark leather gear cases.
+  box(17.029, 1.744, -12.912, 0.328, 0.068, 1.809, wood)
   for (const s of [-1, 1]) box(16.962, 1.617, -12.912 + s * 0.727, 0.075, 0.259, 0.061, wood, 0, 0, false)
   for (let i = 0; i < 3; i++) handbag(shop, 17.039, 1.778, -12.34 - i * 0.569, i, 0.406)
   const [closetX, , closetZ, depth, , span] = summerCloset
   const face = closetX + depth / 2
-  box(closetX, 1.355, closetZ, depth - 0.08, 2.71, span, '#eea899', 0, 0, false)
-  // Carry the pink wall and cornice flush across the recessed closet header.
-  box(face - 0.018, 2.45, closetZ, 0.04, 0.52, span + 0.002, '#eea899', 0, 0, false)
-  box(face + 0.024, 2.64, closetZ, 0.045, 0.112, span + 0.002, cream, 0, 0, false)
-  box(face, 2.191, closetZ, 0.107, 0.099, span + 0.109, cream)
+  box(closetX, 1.355, closetZ, depth - 0.08, 2.71, span, '#56363d', 0, 0, false)
+  // Carry the muted brick wall and dark cornice flush across the recessed closet header.
+  box(face - 0.018, 2.45, closetZ, 0.04, 0.52, span + 0.002, '#56363d', 0, 0, false)
+  box(face + 0.024, 2.64, closetZ, 0.045, 0.112, span + 0.002, '#2b2e38', 0, 0, false)
+  box(face, 2.191, closetZ, 0.107, 0.099, span + 0.109, '#2b2e38')
   for (const s of [-1, 1]) {
     const center = closetZ + s * span * 0.241
-    box(face, 1.086, closetZ + (s * span) / 2, 0.107, 2.178, 0.082, cream)
-    box(face - 0.009, 1.082, center, 0.069, 2.123, span * 0.475, '#ac6254')
-    box(face + 0.029, 1.082, center, 0.017, 2.021, span * 0.417, '#c17d6b')
+    box(face, 1.086, closetZ + (s * span) / 2, 0.107, 2.178, 0.082, '#2b2e38')
+    box(face - 0.009, 1.082, center, 0.069, 2.123, span * 0.475, '#3b2b27')
+    box(face + 0.029, 1.082, center, 0.017, 2.021, span * 0.417, '#4c3832')
     oval(face + 0.074, 1.064, closetZ + s * 0.113, 0.046, 0.039, 0.039, gold)
   }
-  poster(shop, 16.91, 1.594, -11.618, 0.426, 0.566, Math.PI / 2, 'vest', -0.035)
-  poster(shop, 16.91, 1.064, -11.618, 0.31, 0.394, Math.PI / 2, 'spotlight', 0.024)
-  poster(shop, 16.869, 1.473, -13.794, 0.202, 0.253, Math.PI / 2, 'lightning', -0.09)
-  poster(shop, 18.28, 1.577, -10.567, 0.745, 0.968, Math.PI, 'band', -0.114)
-  poster(shop, 19.106, 1.302, -10.567, 0.393, 0.525, Math.PI, 'soccer', 0.11)
-  poster(shop, 16.91, 1.292, -10.996, 0.258, 0.333, Math.PI / 2, 'blond', -0.108)
+  poster(shop, 16.91, 1.594, -11.618, 0.426, 0.566, Math.PI / 2, 'motorfest', -0.035)
+  poster(shop, 16.91, 1.064, -11.618, 0.31, 0.394, Math.PI / 2, 'kistaSq', 0.024)
+  poster(shop, 16.869, 1.473, -13.794, 0.202, 0.253, Math.PI / 2, 'neonBolt', -0.09)
+  poster(shop, 18.28, 1.577, -10.567, 0.745, 0.968, Math.PI, 'frogLive', -0.114)
+  poster(shop, 19.106, 1.302, -10.567, 0.393, 0.525, Math.PI, 'ironTour', 0.11)
+  poster(shop, 16.91, 1.292, -10.996, 0.258, 0.333, Math.PI / 2, 'gophop', -0.108)
   const [a, , b, , height, d] = summerCabinet
   box(a - 0.216, height / 2, b, 0.054, height, d, wood)
   for (const s of [-1, 1]) box(a, height / 2, b + s * (d / 2 - 0.031), 0.5, height, 0.063, wood)
@@ -191,27 +190,13 @@ export function summerCollection(shop: Workshop) {
   }
   for (const s of [-1, 1]) {
     const u = x + 0.336 + s * 0.078
-    oval(u, h + 0.103, z, 0.059, 0.079, 0.062, s > 0 ? '#ab5681' : '#7760a2')
+    oval(u, h + 0.103, z, 0.059, 0.079, 0.062, s > 0 ? '#4d2332' : '#2a3245')
     cylinder(u, h + 0.198, z, 0.026, 0.067, gold)
-    oval(u, h + 0.239, z, 0.032, 0.029, 0.032, '#ffdcc4')
-    oval(u - 0.02, h + 0.125, z + 0.054, 0.008, 0.019, 0.006, '#ffdfce')
+    oval(u, h + 0.239, z, 0.032, 0.029, 0.032, '#3a3e4d')
+    oval(u - 0.02, h + 0.125, z + 0.054, 0.008, 0.019, 0.006, '#8f98ad')
   }
-  oval(x - 0.354, 2.117, z - 0.169, 0.146, 0.146, 0.146, cream)
-  for (let i = 0; i < 10; i++) {
-    const ang = i * 2.4,
-      v = (i - 4.5) / 5,
-      r = 0.14 * Math.sqrt(1 - v * v)
-    oval(
-      x - 0.354 + r * Math.cos(ang),
-      2.117 + 0.14 * v,
-      z - 0.169 + r * Math.sin(ang),
-      0.044,
-      0.044,
-      0.044,
-      dark,
-    )
-  }
-  cylinder(x, 2.017, z - 0.148, 0.084, 0.085, '#293684')
+  oval(x - 0.354, 2.117, z - 0.169, 0.146, 0.146, 0.146, '#272b36')
+  cylinder(x, 2.017, z - 0.148, 0.084, 0.085, '#1e222d')
   cylinder(x, 2.122, z - 0.148, 0.026, 0.171, gold)
   cylinder(x, 2.244, z - 0.148, 0.032, 0.141, gold, 0.091)
   for (const s of [-1, 1])
@@ -225,42 +210,42 @@ export function summerCollection(shop: Workshop) {
       0.01,
       gold,
     )
-  box(x + 0.309, 2.101, z - 0.178, 0.238, 0.256, 0.035, wood)
-  shop.decal(x + 0.309, 2.101, z - 0.158, 0.19, 0.226, 0, printTexture('friends'))
-  // The narrow green mat parallels the foot of the bed on the plan.
-  box(19.832, 0.024, -12.953, 0.937, 0.015, 1.904, '#92954f', 0, 0, false)
-  beanbag(shop, summerSeat, '#904696')
+  box(x + 0.309, 2.101, z - 0.178, 0.238, 0.256, 0.035, '#22252f')
+  shop.decal(x + 0.309, 2.101, z - 0.158, 0.19, 0.226, 0, printTexture('kistaSq'))
+  // Dark woven mat & dark plum beanbag.
+  box(19.832, 0.024, -12.953, 0.937, 0.015, 1.904, '#242732', 0, 0, false)
+  beanbag(shop, summerSeat, '#2e2236')
 }
 
 export function mortyCollection(shop: Workshop) {
   const { box, cylinder, oval, wire } = shop
-  beanbag(shop, mortySeat, '#514662')
-  // Low footlocker under the window, with metal straps and a padlock.
+  beanbag(shop, mortySeat, '#242936')
+  // Dark road-case trunk under the window, with brass straps and padlock.
   const [x, , z, w, , d] = trunk
-  box(x, 0.218, z, w, 0.369, d, '#49464a')
-  box(x, 0.418, z, w + 0.023, 0.095, d + 0.012, '#272835')
-  for (const s of [-1, 1]) box(x, 0.254, z + 0.386 * s, w + 0.026, 0.427, 0.054, '#716343')
-  box(x - 0.3, 0.35, z, 0.018, 0.172, 0.12, '#332832')
+  box(x, 0.218, z, w, 0.369, d, '#252832')
+  box(x, 0.418, z, w + 0.023, 0.095, d + 0.012, '#1b1e28')
+  for (const s of [-1, 1]) box(x, 0.254, z + 0.386 * s, w + 0.026, 0.427, 0.054, '#47362c')
+  box(x - 0.3, 0.35, z, 0.018, 0.172, 0.12, '#1c1f28')
   box(x - 0.32, 0.301, z, 0.038, 0.113, 0.091, gold)
   cylinder(x - 0.344, 0.301, z, 0.012, 0.014, dark, 0.012, 'x')
   const [u, , v] = hamper
-  box(u, 0.312, v, 0.394, 0.596, 0.399, '#c7ab82')
-  box(u, 0.592, v, 0.44, 0.078, 0.428, '#e1dcca')
+  box(u, 0.312, v, 0.394, 0.596, 0.399, '#313542')
+  box(u, 0.592, v, 0.44, 0.078, 0.428, '#232630')
   for (let i = 0; i < 3; i++)
-    box(u, 0.631 + i * 0.026, v, 0.323, 0.037, 0.293, ['#8ba69f', '#919cbe', cream][i], 0.061 * i)
-  // These prints stay flush with the shared portal wall.
-  poster(shop, 21.703, 1.561, -12.532, 0.78, 1.036, Math.PI / 2, 'beach', -0.26)
-  poster(shop, 21.703, 1.671, -13.745, 0.676, 0.894, Math.PI / 2, 'magnet', 0.185)
-  poster(shop, 21.703, 1.324, -14.536, 0.366, 0.478, Math.PI / 2, 'buddha', -0.036)
-  poster(shop, 25.935, 1.637, -13.951, 0.269, 0.72, -Math.PI / 2, 'reptiles', 0.006)
-  poster(shop, 25.935, 1.703, -11.577, 0.719, 1.087, -Math.PI / 2, 'devil', -0.023)
-  poster(shop, 24.835, 1.642, -10.568, 0.81, 1.128, Math.PI, 'mollusk', 0.021)
-  // Small vent, outlet and a hinged task lamp with a weighted base.
-  box(24.929, 2.449, -15.416, 0.723, 0.207, 0.033, '#786861')
+    box(u, 0.631 + i * 0.026, v, 0.323, 0.037, 0.293, ['#232630', '#4a2532', '#283446'][i], 0.061 * i)
+  // Band posters flush with the shared portal wall.
+  poster(shop, 21.703, 1.561, -12.532, 0.78, 1.036, Math.PI / 2, 'kistaWide', -0.26)
+  poster(shop, 21.703, 1.671, -13.745, 0.676, 0.894, Math.PI / 2, 'motorfest', 0.185)
+  poster(shop, 21.703, 1.324, -14.536, 0.366, 0.478, Math.PI / 2, 'neonBolt', -0.036)
+  poster(shop, 25.935, 1.637, -13.951, 0.269, 0.72, -Math.PI / 2, 'ironTour', 0.006)
+  poster(shop, 25.935, 1.703, -11.577, 0.719, 1.087, -Math.PI / 2, 'frogLive', -0.023)
+  poster(shop, 24.835, 1.642, -10.568, 0.81, 1.128, Math.PI, 'gophop', 0.021)
+  // Small vent, outlet and hinged studio task lamp with weighted base.
+  box(24.929, 2.449, -15.416, 0.723, 0.207, 0.033, '#2d313c')
   for (let i = 0; i < 18; i++)
-    box(24.606 + i * 0.038, 2.451, -15.393, 0.014, 0.166, 0.012, '#413a3b', 0, 0, false)
-  box(22.791, 1.116, -10.581, 0.106, 0.161, 0.032, '#74534a')
-  box(22.791, 1.121, -10.608, 0.059, 0.088, 0.024, cream)
+    box(24.606 + i * 0.038, 2.451, -15.393, 0.014, 0.166, 0.012, '#1b1d26', 0, 0, false)
+  box(22.791, 1.116, -10.581, 0.106, 0.161, 0.032, '#2a2d38')
+  box(22.791, 1.121, -10.608, 0.059, 0.088, 0.024, '#444959')
   cylinder(25.508, 0.834, -10.918, 0.108, 0.042, dark)
   wire(
     [
@@ -284,48 +269,10 @@ export function mortyCollection(shop: Workshop) {
     dark,
     new T.Matrix4().makeRotationZ(-0.617).setPosition(25.22, 1.353, -10.918),
   )
-  // Candy-striped rocket pencil holder.
-  cylinder(24.622, 0.921, -10.811, 0.051, 0.218, turquoise)
-  cylinder(24.622, 1.091, -10.811, 0.059, 0.123, red, 0.001)
-  for (const s of [-1, 1]) box(24.622 + s * 0.055, 0.867, -10.811, 0.033, 0.119, 0.029, red, s * 0.31)
-  // Ceiling model plane.
-  wire(
-    [
-      [24.675, 2.71, -12.061],
-      [24.675, 2.266, -12.061],
-    ],
-    0.004,
-    dark,
-  )
-  const pose = new T.Matrix4()
-    .makeRotationFromEuler(new T.Euler(0.133, 0.57, -0.267))
-    .setPosition(24.675, 2.271, -12.061)
-  const plane = (u: number, y: number, v: number, w: number, h: number, d: number, tint: string) =>
-    shop.part(
-      new RoundedBoxGeometry(w, h, d, 2, 0.021),
-      tint,
-      pose.clone().multiply(new T.Matrix4().makeTranslation(u, y, v)),
-    )
-  plane(0, 0, 0, 0.114, 0.117, 0.605, '#708556')
-  plane(0, 0.014, -0.049, 0.683, 0.032, 0.138, '#788853')
-  plane(0, 0.032, 0.237, 0.268, 0.033, 0.077, '#648756')
-  plane(0, 0.079, 0.247, 0.028, 0.133, 0.085, '#c5a145')
-  plane(0, 0.071, -0.127, 0.087, 0.07, 0.131, '#8cb2ba')
-  plane(0, 0, -0.331, 0.031, 0.253, 0.023, dark)
-  plane(0, 0, -0.333, 0.049, 0.049, 0.073, gold)
-  plane(0, 0.102, -0.134, 0.083, 0.016, 0.013, '#526138')
-  for (const s of [-1, 1]) {
-    plane(0, s * 0.114, -0.331, 0.032, 0.021, 0.024, gold)
-    for (const y of [0.034, -0.006])
-      plane(s * 0.232, y, -0.049, 0.047, 0.008, 0.135, '#e5bf49')
-    plane(s * 0.057, 0, 0.111, 0.005, 0.081, 0.049, '#ebbd51')
-  }
-  // Science-fair pieces and a little statuette on the dresser.
-  cylinder(25.615, 1.616, -15.042, 0.092, 0.073, '#6d5640')
-  cylinder(25.615, 1.746, -15.042, 0.026, 0.208, '#b68a3a')
-  cylinder(25.615, 1.897, -15.042, 0.171, 0.171, '#7c9348', 0.122)
-  for (let i = 0; i < 5; i++)
-    oval(25.472, 1.855 + 0.038 * (i % 3), -15.15 + i * 0.053, 0.012, 0.022, 0.021, '#cf5649')
+  // Dark metal music award pieces on the dresser.
+  cylinder(25.615, 1.616, -15.042, 0.092, 0.073, '#252832')
+  cylinder(25.615, 1.746, -15.042, 0.026, 0.208, gold)
+  cylinder(25.615, 1.897, -15.042, 0.171, 0.171, '#262b38', 0.122)
   shop.part(new T.ConeGeometry(0.134, 0.229, 4), gold, new T.Matrix4().setPosition(25.571, 1.694, -14.692))
   cylinder(25.587, 1.611, -14.328, 0.109, 0.064, dark)
   oval(25.587, 1.772, -14.328, 0.063, 0.137, 0.067, red)
@@ -342,20 +289,19 @@ export function mortyCollection(shop: Workshop) {
     )
 }
 
-// Objects on the high shelves are built in place, away from the playable
-// shared wall. A wire hangs over the edge of the shelf, back to the bedpost.
+// Studio gear on the headboard shelf & black rocker jacket on the hook.
 export function shelfToys({ box, oval, cylinder, wire }: Workshop) {
   const u = 23.506,
     z = -15.233
-  box(u, 1.966, z, 0.477, 0.279, 0.257, '#66616a')
+  box(u, 1.966, z, 0.477, 0.279, 0.257, '#252933')
   box(u - 0.047, 1.983, z + 0.131, 0.179, 0.119, 0.024, dark)
-  box(u - 0.047, 1.986, z + 0.147, 0.141, 0.081, 0.013, '#c1df93')
+  box(u - 0.047, 1.986, z + 0.147, 0.141, 0.081, 0.013, '#00f5d4')
   for (const a of [-1, 1]) {
-    cylinder(u + 0.146, 1.99 + a * 0.049, z + 0.145, 0.031, 0.034, '#382f41', 0.031, 'z')
-    cylinder(u + 0.146, 1.99 + a * 0.049, z + 0.169, 0.02, 0.018, a < 0 ? red : '#9bb35b', 0.02, 'z')
+    cylinder(u + 0.146, 1.99 + a * 0.049, z + 0.145, 0.031, 0.034, '#1b1d26', 0.031, 'z')
+    cylinder(u + 0.146, 1.99 + a * 0.049, z + 0.169, 0.02, 0.018, a < 0 ? '#ff2e97' : '#00f5d4', 0.02, 'z')
   }
   for (let i = 0; i < 5; i++)
-    box(u - 0.195 + i * 0.018, 1.951, z + 0.136, 0.008, 0.13, 0.01, '#36323d', 0, 0, false)
+    box(u - 0.195 + i * 0.018, 1.951, z + 0.136, 0.008, 0.13, 0.01, '#1a1c24', 0, 0, false)
   cylinder(u + 0.053, 2.117, z, 0.047, 0.067, dark)
   wire(
     Array.from({ length: 42 }, (_, i) => [
@@ -366,7 +312,7 @@ export function shelfToys({ box, oval, cylinder, wire }: Workshop) {
     0.006,
     dark,
   )
-  oval(u + 0.066, 2.367, z, 0.024, 0.024, 0.024, red)
+  oval(u + 0.066, 2.367, z, 0.024, 0.024, 0.024, '#ff2e97')
   wire(
     [
       [u + 0.179, 1.862, z + 0.082],
@@ -378,29 +324,12 @@ export function shelfToys({ box, oval, cylinder, wire }: Workshop) {
     0.009,
     dark,
   )
-  // Two little trucks with contrasting cabs, wheels and windscreens.
-  for (const [v, color] of [
-    [-11.592, '#b55a42'],
-    [-11.011, '#b0c94a'],
-  ] as const) {
-    const y = 2.156,
-      x = 21.993
-    box(x, y + 0.068, v, 0.227, 0.102, 0.434, color)
-    box(x, y + 0.152, v - 0.09, 0.21, 0.115, 0.203, color)
-    box(x + 0.107, y + 0.157, v - 0.092, 0.012, 0.069, 0.151, '#91bac6')
-    box(x, y + 0.154, v - 0.194, 0.181, 0.074, 0.013, '#91bac6')
-    for (const s of [-1, 1])
-      for (const t of [-1, 1]) {
-        cylinder(x + 0.115 * s, y, v + 0.132 * t, 0.061, 0.042, dark, 0.061, 'x')
-        cylinder(x + 0.137 * s, y, v + 0.132 * t, 0.03, 0.008, '#bab5a7', 0.03, 'x')
-      }
-  }
-  // Hooded green coat on the hook to the left of the door.
+  // Black rocker hoodie/jacket on the hook to the left of the door.
   const x = 22.389
   cylinder(x, 1.795, -10.604, 0.026, 0.076, gold, 0.026, 'z')
-  oval(x, 1.621, -10.636, 0.124, 0.187, 0.079, '#507252')
-  oval(x, 1.603, -10.704, 0.085, 0.131, 0.035, '#304d3c')
-  oval(x, 1.183, -10.647, 0.163, 0.389, 0.096, '#5e905d')
+  oval(x, 1.621, -10.636, 0.124, 0.187, 0.079, '#232630')
+  oval(x, 1.603, -10.704, 0.085, 0.131, 0.035, '#161820')
+  oval(x, 1.183, -10.647, 0.163, 0.389, 0.096, '#272a35')
   for (const s of [-1, 1]) {
     wire(
       [
@@ -410,9 +339,9 @@ export function shelfToys({ box, oval, cylinder, wire }: Workshop) {
         [x + 0.121 * s, 0.974, -10.74],
       ],
       0.058,
-      '#5b8553',
+      '#242731',
     )
-    cylinder(x + 0.121 * s, 0.952, -10.739, 0.052, 0.059, '#416341')
+    cylinder(x + 0.121 * s, 0.952, -10.739, 0.052, 0.059, '#191b23')
   }
   wire(
     [
@@ -421,6 +350,6 @@ export function shelfToys({ box, oval, cylinder, wire }: Workshop) {
       [x, 0.875, -10.713],
     ],
     0.006,
-    '#39563c',
+    '#4c5163',
   )
 }

@@ -3,7 +3,7 @@ import { studyWindow, arches, panels, windows, ceilings, flight, stairWalls, pea
 import { floorShadows } from './textiles'
 import { texture, type Workshop } from './workshop'
 
-const ivory = '#fff3d4'
+const ivory = '#dadde4'
 export function shell(shop: Workshop) {
   const { box, part, decal } = shop
   // Use two thin leaves to paint each side of the same wall independently.
@@ -67,9 +67,9 @@ export function shell(shop: Workshop) {
           .applyMatrix4(base)
           .toArray()
       })
-      shop.wire(curve, 0.005, '#ba9b71')
+      shop.wire(curve, 0.005, '#22242c')
       for (const [x, , z] of [curve[0], curve[24]])
-        box(x, spring / 2, z, 0.009, spring, 0.009, '#ba9b71', 0, 0, false)
+        box(x, spring / 2, z, 0.009, spring, 0.009, '#22242c', 0, 0, false)
     }
     for (const sign of [-1, 1]) {
       const p = center + sign * (r + 0.028)
@@ -150,11 +150,11 @@ export function shell(shop: Workshop) {
     if (!cross && at !== 0.92) {
       const sign = at === -1.68 ? -1 : 1
       const rod = at + sign * 0.235
-      const shade = center > 7 ? '#d9766b' : '#f5dd78'
-      const seam = center > 7 ? '#a84e4d' : '#cda44a'
-      shop.cylinder(center, 2.59, rod, 0.022, width + 0.78, '#80533d', 0.022, 'x')
+      const shade = center > 7 ? '#2c5a66' : '#3d5866'
+      const seam = center > 7 ? '#1d3c45' : '#263842'
+      shop.cylinder(center, 2.59, rod, 0.022, width + 0.78, '#362928', 0.022, 'x')
       for (const end of [-1, 1]) {
-        shop.oval(center + end * (width / 2 + 0.39), 2.59, rod, 0.06, 0.045, 0.045, '#895433')
+        shop.oval(center + end * (width / 2 + 0.39), 2.59, rod, 0.06, 0.045, 0.045, '#42312e')
         for (let i = 0; i < 6; i++) {
           const u = center + end * (width / 2 - 0.255 + 0.097 * i)
           const h = 1.85 + 0.025 * Math.sin(i * 2)
@@ -166,7 +166,7 @@ export function shell(shop: Workshop) {
       }
     }
   }
-  for (const [x, y, z, w, h, d] of ceilings) box(x, y, z, w, h, d, '#fff1d2', 0, 0, false)
+  for (const [x, y, z, w, h, d] of ceilings) box(x, y, z, w, h, d, '#d8dce3', 0, 0, false)
   // End the stair return inside the partition, clear of the pink paint on its far face.
   for (const [x, y, z, w, h, d] of stairWalls) {
     const inset = Math.max(0, (flight.back + 0.08 - (z - d / 2)) / 2)
@@ -175,18 +175,18 @@ export function shell(shop: Workshop) {
   box(17.331, 4.455, -7.67, 0.02, 2.91, 5.62, stucco, 0, 0, false)
 
   const floor = texture(1536, 1536, (c) => {
-    c.fillStyle = '#c38e6c'
+    c.fillStyle = '#3a2c24'
     c.fillRect(0, 0, 1536, 1536)
     for (let i = 0; i < 49; i++)
       for (let j = -1; j < 6; j++) {
         const y = j * 326 + ((i * 177) % 326),
           x = i * 32
-        c.fillStyle = ['#e3b281', '#e5b885', '#e7ba8a', '#e6b987', '#dfaf81'][(i * 3 + j + 6) % 5]
+        c.fillStyle = ['#5c4335', '#63493a', '#574032', '#604638', '#523c30'][(i * 3 + j + 6) % 5]
         c.fillRect(x + 0.6, y + 0.55, 30.85, 324.9)
-        c.fillStyle = '#fff4c822'
+        c.fillStyle = '#91735a1e'
         c.fillRect(x + 1, y + 1, 1, 324)
         for (let k = 0; k < 4; k++) {
-          c.fillStyle = '#764c2917'
+          c.fillStyle = '#24171230'
           c.fillRect(
             x + 3 + ((i * 7 + k * 13) % 26),
             y + 16 + ((i * 91 + k * 59) % 164),
@@ -206,8 +206,8 @@ export function shell(shop: Workshop) {
   approach.repeat.set(0.14, 0.2)
   decal(18.22, 0, -3.02, 1.44, 2.52, 0, approach, true)
   floorShadows(shop)
-  box(12.46, 0.003, -12.06, 9.76, 0.006, 6.76, '#b99477', 0, 0, false)
-  for (let i = 0; i < 8; i++) box(8.03 + i * 1.266, 2.829, -12.06, 0.129, 0.15, 6.75, '#ac704a')
+  box(12.46, 0.003, -12.06, 9.76, 0.006, 6.76, '#9ea4ad', 0, 0, false)
+  for (let i = 0; i < 8; i++) box(8.03 + i * 1.266, 2.829, -12.06, 0.129, 0.15, 6.75, '#7c5338')
   // Finish the two open ends of the garage wall, and the corner of the hallway.
   box(3.41, 1.45, -4.91, 0.02, 2.9, 1.38, sage, 0, 0, false)
   box(3.41, 1.45, -2.41, 0.02, 2.9, 1.3, sage, 0, 0, false)

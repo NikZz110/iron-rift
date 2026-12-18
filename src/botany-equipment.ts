@@ -3,8 +3,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { aerate, kit, mount, pipe, vessel, type Kit } from './lab-kit'
 import { disc } from './lab-instruments'
 
-const black = '#14202c', iron = '#2c4050', sea = '#51827e', rim = '#9dbbb0'
-const brass = '#da9c48', red = '#d8463c', half = Math.PI / 2
+const black = '#161a22', iron = '#252a34', sea = '#364052', rim = '#8a95a8'
+const brass = '#c47843', red = '#ff2e97', half = Math.PI / 2
 
 export function casing(k: Kit, x: number, y: number, z: number,
   w: number, h: number, d: number, color: string, radius = 0.024) {
@@ -65,9 +65,9 @@ export function nutrientStation(room: T.Group) {
     box(x, 0.393, 0.431, 0.592, 0.411, 0.015, black)
     for (let i = 0; i < 5; i++)
       box(x, 0.247 + i * 0.076, 0.449, 0.561, 0.025, 0.078, iron, 0, 0, 0.43)
-    // A colored core leaves an annulus for the aerator and a clear head space.
+    // Portal plasma & cryo-coolant energy columns (no green bio-slime).
     const top = s < 0 ? 2.12 : 1.887
-    const tint = s < 0 ? '#12b8b4' : '#7fbf3b', foam = s < 0 ? '+#73ffee' : '+#d5ff70'
+    const tint = s < 0 ? '#00f5d4' : '#ff2e97', foam = s < 0 ? '+#73ffee' : '+#ff9ed2'
     vessel(pumps, 0.301, 1.6, tint, false).position.set(x, 0.899, 0)
     drum(x, (top + 0.9) / 2, 0, 0.261, top - 0.9, tint, 0.261, 40)
     drum(x, top, 0, 0.29, 0.026, foam, 0.29, 40)
@@ -146,20 +146,15 @@ export function lampSwitch(base: T.Group) {
   }
 }
 
-// A slipped cover, spilled potting mix and one volunteer seedling.
+// High-voltage junction box & copper conduit (replacing spilled dirt & seedling).
 export function escapee(base: T.Group) {
   const hatch = mount(base, 'Escaped seedling', -0.075, 0, 0.865, -0.09)
   const k = kit(hatch)
-  casing(k, 0, 0.132, 0, 0.314, 0.211, 0.068, sea)
+  casing(k, 0, 0.132, 0, 0.314, 0.211, 0.068, iron)
   k.box(0, 0.126, 0.036, 0.254, 0.164, 0.018, black)
-  k.box(0.119, 0.119, 0.105, 0.181, 0.204, 0.029, sea, -0.53, 0.29, -0.29)
-  disc(k, -0.133, 0.207, 0.034, 0.015, 0.009, rim, 6)
-  for (let i = 0; i < 9; i++)
-    k.oval(-0.069 + 0.082 * Math.sin(i * 2.4), 0.023 + i * 0.006, 0.159 - i * 0.015,
-      0.044, 0.027, 0.038, i % 2 ? '#744a30' : '#976137')
-  pipe(k, [[-0.058, 0.048, 0.112], [-0.086, 0.132, 0.126], [-0.073, 0.187, 0.129]], 0.009, '#66a52d')
-  k.oval(-0.123, 0.193, 0.129, 0.065, 0.028, 0.021, '#94ce30', -0.63)
-  k.oval(-0.031, 0.204, 0.122, 0.061, 0.031, 0.022, '#bbdb34', 0.86)
+  k.box(0, 0.126, 0.048, 0.18, 0.055, 0.012, '+#fcee09')
+  disc(k, -0.11, 0.19, 0.04, 0.018, 0.012, '+#00f5d4', 8)
+  pipe(k, [[-0.08, 0.06, 0.05], [-0.08, 0.02, 0.16], [0.08, 0.02, 0.16], [0.08, 0.08, 0.05]], 0.018, brass)
   k.finish(true)
 }
 

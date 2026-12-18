@@ -6,8 +6,8 @@ import { hose } from './lab-hardware'
 import { disc } from './lab-instruments'
 import { consolePosition, podContents, pods } from './underground-plan'
 
-const ink = '#112030', armor = '#395968', silver = '#7a9a9d'
-const mint = '+#6cffdc', amber = '+#ffce67', half = Math.PI / 2
+const ink = '#161a22', armor = '#2b313e', silver = '#7f8a9c'
+const mint = '+#00f5d4', amber = '+#fcee09', half = Math.PI / 2
 
 function indicatorColor(index: number) {
   const status = podContents[index]
@@ -24,7 +24,7 @@ function controls(parent: T.Group) {
   part(new RoundedBoxGeometry(0.671, 0.277, 0.815, 2, 0.064), silver, 0, 1.089, 0)
   box(0, 1.222, 0, 0.596, 0.039, 0.736, ink)
   box(0, 1.089, 0.404, 0.571, 0.178, 0.041, armor)
-  sign(0, 1.089, 0.426, 0.446, 0.141, 'PHOENIX', '#7bffe1')
+  sign(0, 1.089, 0.426, 0.446, 0.141, 'RIFT LIFT', '#fcee09')
   for (const s of [-1, 1]) {
     disc(k, s * 0.252, 1.089, 0.427, 0.018, 0.009, '#dcb05c', 8)
     box(s * 0.252, 1.089, 0.433, 0.023, 0.005, 0.004, ink, 0, 0.61 * s)
@@ -138,9 +138,11 @@ function pedestal(k: Kit, x: number, z: number, broken: boolean) {
   for (const s of [-1, 1]) {
     const side = z + s * 0.588
     k.part(new T.CapsuleGeometry(0.063, 1.278, 4, 12), armor, x, 0.873, side)
-    drum(x, 0.875, side, 0.068, 0.045, mint)
-    k.oval(x, 1.505, side, 0.068, 0.078, 0.068, broken ? '+#ff6049' : '+#24dca2')
+    drum(x, 0.875, side, 0.068, 0.085, amber)
+    k.oval(x, 1.505, side, 0.068, 0.078, 0.068, broken ? '+#ff2e97' : mint)
   }
+  // Upper cyber-yellow stabilizer collar above the pedestal
+  drum(x, 0.31, z, 0.59, 0.032, amber, 0.59, 24)
 }
 
 // Looking from the cold wall, the shattered shell is at the passage end.
@@ -202,39 +204,72 @@ export function phoenixRow(scene: T.Group) {
   scene.add(row)
   const k = kit(row, true)
   const figures: T.Group[] = []
+  const halos: T.Group[] = []
   const filled = pods.filter((_, i) => podContents[i] !== 'broken')
   const bubbles = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6),
-    new T.MeshBasicMaterial({ color: '#b5ffed' }), filled.length * 18)
+    new T.MeshBasicMaterial({ color: '#00f5d4' }), filled.length * 18)
   bubbles.instanceMatrix.setUsage(T.DynamicDrawUsage)
   row.add(bubbles)
+  // Dynamic cyberpunk lift lights that flare up across the workshop hall when E activates RIFT LIFT.
+  const liftGlowA = new T.PointLight('#00f5d4', 0, 9.5, 1.6)
+  liftGlowA.position.set(2, 1.8, -1.0)
+  const liftGlowB = new T.PointLight('#fcee09', 0, 8.5, 1.6)
+  liftGlowB.position.set(2, 1.8, 2.4)
+  row.add(liftGlowA, liftGlowB)
+
   const matrix = new T.Matrix4()
   for (const [i, [x, , z]] of pods.entries()) {
     const contents = podContents[i]
     pedestal(k, x, z, contents === 'broken')
     if (contents === 'broken') {
       shattered(row, x, z)
+      // Glowing spare stabilizer coil inside the damaged test bay
+      k.drum(x, 0.55, z, 0.22, 0.42, '#252a34', 0.18, 12)
+      k.part(new T.TorusGeometry(0.28, 0.022, 8, 24), '+#ff2e97', x, 0.58, z, 0.35, 0.2)
       continue
     }
-    const dome = vessel(row, 0.559, 2.577, '#35f2da')
+    const dome = vessel(row, 0.559, 2.577, i % 2 ? '#00f5d4' : '#fcee09')
     dome.name = 'Phoenix dome'
     dome.position.set(x, 0.254, z)
-    if (contents !== 'empty') figures.push(sleeper(row, contents, x, z))
+    // Rotating neon stabilizer halo ring on every active lift platform
+    const halo = mount(row, 'Lift stabilizer halo ' + i, x, 1.4, z)
+    const hk = kit(halo, true)
+    hk.part(new T.TorusGeometry(0.46, 0.018, 8, 28), i % 2 ? '+#fcee09' : '+#00f5d4', 0, 0, 0, 0, 0, half)
+    hk.finish()
+    halos.push(halo)
+    if (contents !== 'empty') {
+      figures.push(sleeper(row, contents, x, z))
+    } else {
+      // Active docking emitter core inside the center calibration platform
+      k.drum(x, 0.62, z, 0.28, 0.58, '#252a34', 0.22, 12)
+      k.drum(x, 1.38, z, 0.075, 1.65, '+#00f5d4', 0.075, 12)
+      k.part(new T.TorusGeometry(0.32, 0.024, 8, 24), '#c47843', x, 1.38, z, 0.5, 0.4)
+    }
   }
   k.finish(true)
   return (lift: number, time: number, reduced: boolean) => {
+    const smooth = T.MathUtils.smoothstep(lift, 0, 1)
     row.visible = lift > 0
-    row.position.y = -2.91 * (1 - T.MathUtils.smoothstep(lift, 0, 1))
+    row.position.y = -2.91 * (1 - smooth)
+    liftGlowA.intensity = smooth * 4.2
+    liftGlowB.intensity = smooth * 3.4
     if (!row.visible) return
     const t = reduced ? 0 : time
     figures.forEach((figure, i) => {
-      figure.position.y = 1.38 + Math.sin(t * 0.84 + i * 2.63) * 0.042
-      figure.rotation.z = Math.sin(t * 0.39 + i) * 0.064
+      figure.position.y = 1.38 + Math.sin(t * 1.15 + i * 2.63) * 0.065
+      figure.rotation.y = t * (0.9 + i * 0.25)
+      figure.rotation.z = Math.sin(t * 0.55 + i) * 0.064
+    })
+    halos.forEach((halo, i) => {
+      halo.position.y = 1.38 + Math.sin(t * 1.6 + i * 1.4) * 0.42
+      halo.rotation.x = 0.22 * Math.sin(t + i)
+      halo.rotation.z = 0.22 * Math.cos(t * 1.2 + i)
     })
     for (let i = 0; i < bubbles.count; i++) {
       const [x, , z] = filled[Math.floor(i / 18)]
-      const a = i * 2.399 + t * 0.071
-      const u = ((Math.sin(i * 83.1 + 11) + 1) * 131.67 + t * (0.078 + 0.019 * (i % 4))) % 1
-      const r = (0.005 + 0.002 * (i % 4)) * Math.sin(u * Math.PI)
+      const a = i * 2.399 + t * 0.12
+      const u = ((Math.sin(i * 83.1 + 11) + 1) * 131.67 + t * (0.11 + 0.025 * (i % 4))) % 1
+      const r = (0.008 + 0.003 * (i % 4)) * Math.sin(u * Math.PI)
       bubbles.setMatrixAt(i, matrix.makeScale(r, r, r)
         .setPosition(x + 0.43 * Math.sin(a), 0.29 + 2.26 * u, z + 0.43 * Math.cos(a)))
     }

@@ -4,7 +4,7 @@ import { loungePot } from './house-plan'
 import { printTexture } from './gallery'
 import { texture, type Workshop } from './workshop'
 
-export function sofaPillow({ textured, part, wire }: Workshop) {
+export function sofaPillow({ part, wire }: Workshop) {
   const pose = new T.Matrix4()
     .makeRotationFromEuler(new T.Euler(0.18, Math.PI / 2, 0, 'XYZ'))
     .multiply(new T.Matrix4().makeRotationX(-0.31))
@@ -16,8 +16,8 @@ export function sofaPillow({ textured, part, wire }: Workshop) {
     p.set(0.249 * x * (1 - 0.045 * y ** 8), 0.235 * y * (1 - 0.045 * x ** 8), 0.12 * loft)
   }
   const front = new ParametricGeometry(panel, 22, 22)
-  part(front, '#ffdc91', pose.clone().multiply(new T.Matrix4().makeRotationY(Math.PI)))
-  textured(front.applyMatrix4(pose), printTexture('sprig', 384, 384))
+  part(front, '#1e7880', pose.clone().multiply(new T.Matrix4().makeRotationY(Math.PI)))
+  part(front, '#00c4b4', pose)
   const piping = []
   const p = new T.Vector3()
   for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
@@ -26,7 +26,7 @@ export function sofaPillow({ textured, part, wire }: Workshop) {
       piping.push(p.applyMatrix4(pose).toArray())
     }
   }
-  wire([...piping, piping[0]], 0.007, '#c76b37', 48, 6)
+  wire([...piping, piping[0]], 0.007, '#ffd60a', 48, 6)
 }
 
 export function chairThrow({ textured, wire }: Workshop, chair: T.Matrix4) {
@@ -47,12 +47,12 @@ export function chairThrow({ textured, wire }: Workshop, chair: T.Matrix4) {
     p.applyMatrix4(chair)
   }
   const stripe = texture(32, 512, (c) => {
-    c.fillStyle = '#f46740'
+    c.fillStyle = '#e3d8c3'
     c.fillRect(0, 0, 32, 512)
     for (const y of [22, 426]) {
-      c.fillStyle = '#fff0bd'
+      c.fillStyle = '#00a896'
       c.fillRect(0, y, 32, 64)
-      c.fillStyle = '#ffb22e'
+      c.fillStyle = '#ffd60a'
       c.fillRect(0, y + 23, 32, 18)
     }
   })
@@ -64,9 +64,9 @@ export function chairThrow({ textured, wire }: Workshop, chair: T.Matrix4) {
       cloth(i / 20, v, p)
       hem.push(p.toArray())
       const tip = p.clone().add(new T.Vector3(0.009 * Math.sin(i), -0.066 - 0.008 * Math.cos(i), 0))
-      wire([p.toArray(), tip.toArray()], 0.007, '#ffe6ad', 1, 5)
+      wire([p.toArray(), tip.toArray()], 0.007, '#58505f', 1, 5)
     }
-    wire(hem, 0.006, '#ae4730', 20, 5)
+    wire(hem, 0.006, '#3e222c', 20, 5)
   }
 }
 

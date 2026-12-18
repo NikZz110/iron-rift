@@ -5,6 +5,10 @@ import { paintFor } from './lab-paint'
 import { ink } from './toon'
 import { texture } from './workshop'
 
+function hexColor(color: string) {
+  return color.startsWith('+') ? color.slice(1) : color
+}
+
 export function mount(parent: T.Object3D, name: string, x: number, y: number, z: number, yaw = 0) {
   const part = new T.Group()
   part.name = name
@@ -73,7 +77,7 @@ export function kit(parent: T.Object3D, moving = false) {
     const mesh = new T.Mesh(
       new T.CylinderGeometry(r, r, h, 32, 1, true),
       new T.MeshBasicMaterial({
-        color,
+        color: hexColor(color),
         transparent: true,
         opacity: 0.21,
         depthWrite: false,
@@ -100,7 +104,7 @@ export function kit(parent: T.Object3D, moving = false) {
       c.fillStyle = '#0c1522'
       c.fillRect(0, 0, 768, 128)
       c.textAlign = 'center'
-      c.fillStyle = color
+      c.fillStyle = hexColor(color)
       c.font = 'bold 82px monospace'
       c.fillText(label, 384, 94, 712)
       for (const i of [8, 750]) c.fillRect(i, 20, 10, 88)
@@ -131,7 +135,7 @@ export function vessel(parent: T.Group, r: number, height: number, color: string
     const a = i * Math.PI / 32
     profile.push(new T.Vector2(r * Math.cos(a), height - r + r * Math.sin(a)))
   }
-  const material = new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide })
+  const material = new T.MeshBasicMaterial({ color: hexColor(color), transparent: true, depthWrite: false, side: T.DoubleSide })
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec3 surface, eye;\n' + shader.vertexShader.replace('#include <project_vertex>', `
       #include <project_vertex>
@@ -183,7 +187,7 @@ export function taper(k: Kit, points: number[][], radius: number, tip: number, c
 // wrap stays hidden, including when reduced motion holds the first frame.
 export function aerate(parent: T.Group, x: number, y: number, z: number,
   radius: number, height: number, color: string) {
-  const bubbles = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color }), 21)
+  const bubbles = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: hexColor(color) }), 21)
   bubbles.instanceMatrix.setUsage(T.DynamicDrawUsage)
   bubbles.position.set(x, y, z)
   bubbles.boundingSphere = new T.Sphere(new T.Vector3(0, height / 2, 0), Math.hypot(radius, height / 2) + 0.04)

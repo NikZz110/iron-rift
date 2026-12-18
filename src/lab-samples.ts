@@ -47,25 +47,18 @@ export function preserve(k: Kit, x: number, y: number, z: number, kind: number, 
     k.box(x + s * 0.131, y + 0.196, z + 0.045, 0.009, 0.299, 0.012, color)
   k.box(x - 0.106, y + 0.258, z + 0.093, 0.012, 0.127, 0.008, '+#e7fff4', -0.68)
   if (kind === 0) {
-    // Spiral fossil and its last two feelers.
-    const path = []
-    for (let i = 0; i < 30; i++) {
-      const a = i * 0.378, d = 0.01 + 0.0026 * i
-      path.push([x + d * Math.sin(a), y + 0.166 + d * Math.cos(a), z + 0.036])
-    }
-    pipe(k, path, 0.021, '#edb173')
-    for (const s of [-1, 1]) pipe(k, [[x - 0.082, y + 0.18, z], [x - 0.073, y + 0.256, z],
-      [x - 0.052 + 0.034 * s, y + 0.31, z]], 0.009, '#cf7854')
+    // Copper electromagnetic coil spool inside jar (replaces spiral slug).
+    k.drum(x, y + 0.19, z, 0.042, 0.22, deep, 0.042, 10)
+    for (let i = 0; i < 4; i++)
+      k.part(new T.TorusGeometry(0.068, 0.013, 6, 18), brass, x, y + 0.11 + i * 0.052, z, 0, 0, half)
   } else if (kind === 1) {
-    for (let i = -2; i <= 2; i++) {
-      const u = x + 0.044 * i, h = y + 0.306 - 0.04 * Math.abs(i)
-      pipe(k, [[x, y + 0.042, z], [u, h - 0.07, z - i * 0.015], [u, h, z]], 0.012, '#d87a68')
-      k.oval(u, h, z, 0.019, 0.026, 0.019, '#ffc688')
-    }
+    // Glowing alien crystal shards inside containment jar.
+    k.part(new T.OctahedronGeometry(0.065, 0).scale(0.8, 1.9, 0.8), warm ? '+#fcee09' : '+#00f5d4', x, y + 0.19, z, 0.4)
+    k.part(new T.OctahedronGeometry(0.042, 0).scale(0.7, 1.5, 0.7), '+#ff2e97', x + 0.04, y + 0.15, z + 0.02, -0.5)
   } else {
-    pipe(k, [[x, y + 0.081, z], [x + 0.074, y + 0.126, z], [x - 0.056, y + 0.196, z],
-      [x + 0.021, y + 0.253, z]], 0.037, '#a7c963')
-    k.oval(x + 0.02, y + 0.264, z, 0.069, 0.059, 0.065, '#b7d783')
-    for (const s of [-1, 1]) k.oval(x + 0.019 + 0.029 * s, y + 0.272, z + 0.059, 0.009, 0.017, 0.012, deep)
+    // Vacuum tube amplifier valve core (replaces green slug creature).
+    k.drum(x, y + 0.18, z, 0.052, 0.21, '#313846', 0.052, 12)
+    k.drum(x, y + 0.19, z, 0.022, 0.25, '+#ff9e3d', 0.022, 10)
+    k.drum(x, y + 0.08, z, 0.068, 0.035, brass, 0.068, 10)
   }
 }

@@ -13,7 +13,7 @@ import { equipment } from './lab-equipment'
 import { fixtures, pods } from './underground-plan'
 import { texture } from './workshop'
 
-const ink = '+#0b1321', metal = '#405165', rim = '#7993a1'
+const ink = '+#141821', metal = '#3a4250', rim = '#8b95a6'
 const half = Math.PI / 2
 type Pool = (x: number, z: number, w: number, d: number, color: string) => void
 
@@ -35,23 +35,23 @@ export function mainFloor(c: CanvasRenderingContext2D, pool: Pool) {
     for (let i = 0; i < 10; i++) {
       const z = i * 1.6
       for (const [x, w] of [[1.14, 1.84], [2.98, 2.02]]) {
-        rect(x, z, w - 0.02, 1.58, i % 2 ? '#20283c' : '#212d41')
-        rect(x + 0.02, z, w - 0.06, 0.015, '#495079')
-        rect(x, z, 0.014, 1.58, '#3a4b64')
-        for (const v of [0.07, 1.5]) rect(x + 0.075, z + v, 0.033, 0.033, '#0f1a28')
+        rect(x, z, w - 0.02, 1.58, i % 2 ? '#252a34' : '#292f3b')
+        rect(x + 0.02, z, w - 0.06, 0.015, '#4c5466')
+        rect(x, z, 0.014, 1.58, '#3f4656')
+        for (const v of [0.07, 1.5]) rect(x + 0.075, z + v, 0.033, 0.033, '#141820')
       }
       for (let j = 0; j < 5; j++) {
         const x = 1.29 + j * 0.053
-        rect(x, z + 0.24, 0.035, 1.13, '#0a1120')
-        rect(x, z + 0.24, 0.013, 1.11, '#756aca')
-        for (let l = 1; l <= 3; l++) rect(x, z + 0.218 + l * 0.286, 0.04, 0.049, '#202b40')
+        rect(x, z + 0.24, 0.035, 1.13, '#141820')
+        rect(x, z + 0.24, 0.013, 1.11, j % 2 ? '#fcee09' : '#00f5d4')
+        for (let l = 1; l <= 3; l++) rect(x, z + 0.218 + l * 0.286, 0.04, 0.049, '#252a34')
       }
-      rect(0.934, z, 0.175, 1.58, '#070f19')
-      rect(1.106, z, 0.017, 1.58, '#576581')
+      rect(0.934, z, 0.175, 1.58, '#12161f')
+      rect(1.106, z, 0.017, 1.58, '#fcee09')
       for (const v of [0.14, 0.94]) {
         c.shadowBlur = 16
-        c.shadowColor = '#78f6ff'
-        rect(0.996, z + v, 0.052, 0.52, '#bcfff8')
+        c.shadowColor = '#00f5d4'
+        rect(0.996, z + v, 0.052, 0.52, '#00f5d4')
         c.shadowBlur = 0
       }
     }
@@ -133,7 +133,7 @@ export function mainFloor(c: CanvasRenderingContext2D, pool: Pool) {
     rect(x, 5.11, 0.044, 1.35, '#547484')
     rect(x, 5.18, 0.044, 0.46, '#acebdf')
   }
-  for (let i = 0; i < 5; i++) pool(5.96, -5.95 + 1.8 * i, 2.7, 1.4, '#853dff65')
+  for (let i = 0; i < 5; i++) pool(5.96, -5.95 + 1.8 * i, 2.7, 1.4, '#ffae4252')
   for (const [x, , z, w, , d] of fixtures) {
     if (x > 7 || z < -7.5) continue
     pool(x, z, w * 0.78 + 0.55, d * 0.64 + 0.5, '#020615f0')
@@ -145,20 +145,21 @@ function canopy(room: T.Group, k: Kit) {
   const { box, drum, part } = k
   const map = texture(1280, 2048, c => {
     c.scale(128, 128)
-    c.fillStyle = '#0c1323'
+    c.fillStyle = '#181c24'
     c.fillRect(0, 0, 10, 16)
     for (const [x, width] of [[0, 2], [2, 6], [8, 2]]) {
       for (let i = 0; i < 8; i++) {
-        c.fillStyle = '#354157'
+        c.fillStyle = '#38404f'
         c.fillRect(x, 2 * i, width - 0.02, 1.98)
-        c.fillStyle = i % 2 ? '#1c2736' : '#192332'
+        c.fillStyle = i % 2 ? '#232833' : '#262b36'
         c.fillRect(x, 2 * i, width - 0.036, 1.966)
       }
     }
+    // Cyber-yellow structural beam lines & warm turquoise ceiling glow instead of purple.
     for (const x of [0, 1.45, 8.55, 10]) {
       const g = c.createLinearGradient(x - 1.25, 0, x + 1.25, 0)
       g.addColorStop(0, 'transparent')
-      g.addColorStop(0.5, x === 0 || x === 10 ? '#8648efad' : '#335ebc99')
+      g.addColorStop(0.5, x === 0 || x === 10 ? '#fcee0955' : '#00f5d455')
       g.addColorStop(1, 'transparent')
       c.fillStyle = g
       c.fillRect(x - 1.25, 0, 2.5, 16)
@@ -212,14 +213,14 @@ function canopy(room: T.Group, k: Kit) {
     box(-0.476, 3.767, z + 0.48, 0.083, 0.119, 0.392, '#96704e', 0, -0.22)
   }
   for (const x of [-1.55, 5.55]) {
-    box(x, 3.934, 0.5, 0.33, 0.14, 16, ink)
+    box(x, 3.934, 0.5, 0.33, 0.14, 16, '#fcee09')
     for (let i = 0; i < 5; i++) {
       const z = -5.9 + 3.2 * i
-      part(new T.CylinderGeometry(0.067, 0.067, 2.46, 12), '+#399df5', x, 3.862, z, 0, 0, half)
-      box(x, 3.795, z, 0.048, 0.012, 2.37, '+#96eaff')
+      part(new T.CylinderGeometry(0.067, 0.067, 2.46, 12), '+#ffe394', x, 3.862, z, 0, 0, half)
+      box(x, 3.795, z, 0.048, 0.012, 2.37, '+#fff5cc')
       for (const s of [-1, 1]) box(x, 3.861, z + s * 1.205, 0.18, 0.161, 0.12, metal)
       box(x, 3.816, z + 1.46, 0.43, 0.147, 0.15, metal)
-      box(x, 3.741, z + 1.46, 0.248, 0.033, 0.098, '+#ffbc40')
+      box(x, 3.741, z + 1.46, 0.248, 0.033, 0.098, i % 2 ? '+#00f5d4' : '+#ff2e97')
     }
   }
   return (time: number) => {
@@ -228,26 +229,28 @@ function canopy(room: T.Group, k: Kit) {
   }
 }
 
-// The violet band has a meandering bright core behind the window mullions.
+// Cyber-yellow hazard beam fascia replacing Rick's purple/pink upper cornice.
 function cornice(group: T.Group, length: number) {
   const width = Math.ceil(length * 130)
   const map = texture(width, 72, c => {
-    const glass = c.createLinearGradient(0, 0, 0, 72)
-    glass.addColorStop(0, '#241a56')
-    glass.addColorStop(0.5, '#5331b8')
-    glass.addColorStop(1, '#281e65')
-    c.fillStyle = glass
+    c.fillStyle = '#252a34'
     c.fillRect(0, 0, width, 72)
-    c.lineCap = 'round'
-    c.lineJoin = 'round'
-    c.beginPath()
-    for (let i = 0; i <= width + 5; i += 5)
-      c.lineTo(i, 38 + 4.3 * Math.sin(i * 0.034) + 2.5 * Math.sin(i * 0.118) + 0.93 * Math.sin(i * 0.32))
-    c.lineWidth = 16
-    c.strokeStyle = '#7243d9'
-    c.shadowColor = '#8d4cff'
-    c.shadowBlur = 10
-    c.stroke()
+    // Cyber-yellow and graphite diagonal hazard stripe band.
+    c.fillStyle = '#fcee09'
+    c.fillRect(0, 14, width, 30)
+    c.fillStyle = '#1b1f27'
+    for (let x = -48; x < width + 48; x += 48) {
+      c.beginPath()
+      c.moveTo(x, 14)
+      c.lineTo(x + 22, 14)
+      c.lineTo(x + 2, 44)
+      c.lineTo(x - 20, 44)
+      c.closePath()
+      c.fill()
+    }
+    // Thin neon-turquoise LED rail along bottom edge.
+    c.fillStyle = '#00f5d4'
+    c.fillRect(0, 56, width, 8)
   })
   const window = new T.Mesh(new T.PlaneGeometry(length, 0.505), new T.MeshBasicMaterial({ map }))
   window.position.set(0, 3.703, 0.291)
@@ -261,33 +264,32 @@ function wall(parent: T.Group, x: number, z: number, yaw: number, length: number
   group.rotation.y = yaw
   parent.add(group)
   const { box, part, finish } = kit(group)
-  box(0, 1.45, 0, length, 2.9, 0.005, '#344257')
+  box(0, 1.45, 0, length, 2.9, 0.005, '#252a34')
   box(0, 0.164, 0, length, 0.328, 0.006, ink)
-  box(0, 0.283, 0, length, 0.028, 0.007, rim)
+  box(0, 0.283, 0, length, 0.028, 0.007, '#fcee09')
   box(0, 3.46, 0.124, length, 1.08, 0.26, ink)
-  box(0, 3.643, 0.26, length, 0.587, 0.056, '+#382d76')
+  box(0, 3.643, 0.26, length, 0.587, 0.056, '#232833')
   cornice(group, length)
-  box(0, 3.17, 0.289, length, 0.49, 0.28, metal, 0, 0, 0.47)
-  box(0, 3.429, 0.414, length, 0.079, 0.16, ink)
+  box(0, 3.17, 0.289, length, 0.49, 0.28, '#2d3340', 0, 0, 0.47)
+  box(0, 3.429, 0.414, length, 0.079, 0.16, '#fcee09')
   const span = length / bays
   for (let i = 0; i < bays; i++) {
     const u = (i + 0.5) * span - length / 2
     box(u, 1.58, 0, 0.019, 2.69, 0.006, ink)
     box(u, 3.703, 0.303, 0.035, 0.51, 0.049, ink)
-    box(u, 3.735, 0.334, 0.017, 0.341, 0.024, '+#8cb9ed')
-    const repaired = bays === 14 && i === 9
-    for (const [d, w, h, color] of [[0, 0.857, 0.287, ink], [0.018, 0.781, 0.222, '+#90278e'],
-      [0.037, 0.664 + 0.032 * Math.cos(i * 7), 0.127, repaired ? '+#b14b99' : '+#e95ee2']] as const) {
+    box(u, 3.735, 0.334, 0.017, 0.341, 0.024, '#c47843')
+    const accent = i % 3 === 0 ? '+#ff2e97' : i % 3 === 1 ? '+#00f5d4' : '+#fcee09'
+    const backGlow = i % 3 === 0 ? '+#8f1c56' : i % 3 === 1 ? '+#0c786a' : '+#8c800e'
+    for (const [d, w, h, color] of [[0, 0.857, 0.287, ink], [0.018, 0.781, 0.222, backGlow],
+      [0.037, 0.664 + 0.032 * Math.cos(i * 7), 0.127, accent]] as const) {
       part(new RoundedBoxGeometry(w * span, h, 0.072, 1, 0.033), color,
         u, 3.12 - d * 0.48, 0.423 + d, 0, 0, 0.47)
     }
-    if (repaired) for (const s of [-1, 1])
-      box(u + 0.221 + 0.032 * s, 3.1, 0.503, 0.041, 0.32, 0.015, '#ccad7a', 0, s * 0.23, 0.47)
     if (i % 3 === 1) {
-      box(u + 0.428 * span, 3.709, 0.373, 0.163, 0.517, 0.165, metal)
+      box(u + 0.428 * span, 3.709, 0.373, 0.163, 0.517, 0.165, '#c47843')
       for (const v of [3.578, 3.816])
         box(u + 0.428 * span, v, 0.457, 0.108, 0.058, 0.046, ink)
-      box(u + 0.428 * span, 3.776, 0.482, 0.057, 0.154, 0.056, '#997244', 0, 0.13)
+      box(u + 0.428 * span, 3.776, 0.482, 0.057, 0.154, 0.056, '#fcee09', 0, 0.13)
     }
   }
   finish()

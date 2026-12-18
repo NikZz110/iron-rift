@@ -6,10 +6,10 @@ export type Point = [number, number, number]
 // Physical size of each repeat, in metres. Mix some paint back into the ink
 // so the mortar and shingle lines stay secondary to the silhouette pass.
 const finishes = {
-  chestnut: [3.53, 3.99, '#4c4452', '#26242c66'],
-  plaster: [3.73, 3.48, '#4a5161', '#3339467a'],
-  redBrick: [2.26, 2.03, '#69464d', '#442b316b'],
-  cedar: [2.52, 1.77, '#5a4138', '#33252159'],
+  chestnut: [3.53, 3.99, '#4c5160', '#272c3658'],
+  plaster: [3.73, 3.48, '#737c8c', '#3a404d58'],
+  redBrick: [2.26, 2.03, '#b86248', '#783b2a42'],
+  cedar: [2.52, 1.77, '#b57444', '#6b422836'],
 } as const
 type Finish = keyof typeof finishes
 

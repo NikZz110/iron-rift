@@ -1,12 +1,12 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { aerate, kit, mount, pipe, taper, vessel, type Kit } from './lab-kit'
+import { aerate, kit, mount, pipe, vessel, type Kit } from './lab-kit'
 import { disc, knob, tachometer } from './lab-instruments'
 import { hose } from './lab-hardware'
 import { texture } from './workshop'
 
-const ink = '#142030', steel = '#446273', teal = '#287279', rim = '#9fbcb7'
-const brass = '#d6a354', copper = '#ba7042', mint = '+#71ffe2', half = Math.PI / 2
+const ink = '#161a22', steel = '#2c3342', teal = '#252a34', rim = '#8d98ab'
+const brass = '#c47843', copper = '#d98a4a', mint = '+#00f5d4', half = Math.PI / 2
 
 function screw(k: Kit, x: number, y: number, z: number) {
   disc(k, x, y, z, 0.024, 0.014, ink, 10)
@@ -120,44 +120,34 @@ function oscilloscope(group: T.Group, k: Kit) {
   }
 }
 
-function specimen(k: Kit, i: number, x: number, z: number) {
+function energyModule(k: Kit, i: number, x: number, z: number) {
+  // Three distinct armored Kulibin test modules (NO jellyfish/slugs):
+  // 0: Portal Crystal Stabilizer Cell, 1: KT88 Tube-Amp Power Stage, 2: Copper Phase Coil Core.
+  k.box(x, 1.56, z, 0.3, 0.12, 0.3, ink)
+  k.box(x, 2.38, z, 0.3, 0.1, 0.3, '#252a34')
+  k.box(x, 2.435, z, 0.26, 0.022, 0.26, '#fcee09')
+  for (const sx of [-0.12, 0.12]) {
+    k.drum(x + sx, 1.98, z + 0.11, 0.018, 0.76, copper, 0.018, 8)
+    k.drum(x + sx, 1.98, z - 0.11, 0.018, 0.76, steel, 0.018, 8)
+  }
   if (i === 0) {
-    // Scalloped bell and trailing filaments.
-    k.oval(x, 2.138, z, 0.117, 0.126, 0.105, '#41ccc9')
-    for (let j = -2; j <= 2; j++) {
-      const u = x + 0.044 * j
-      k.oval(u, 2.078 + 0.004 * j * j, z + 0.059, 0.031, 0.037, 0.039, mint)
-      taper(k, [[u, 2.074, z], [u - 0.017, 1.982, z + j * 0.022],
-        [u + 0.016, 1.861, z], [u - 0.007, 1.715 + 0.039 * j * j, z + 0.03]], 0.014, 0.003, mint)
-    }
-    for (const s of [-1, 1]) k.oval(x + 0.034 * s, 2.149, z + 0.098, 0.012, 0.02, 0.009, ink)
-    k.oval(x - 0.049, 2.211, z + 0.065, 0.032, 0.013, 0.017, '+#caffec', 0.72)
+    k.part(new T.OctahedronGeometry(0.095, 0).scale(0.85, 2.2, 0.85), '+#00f5d4', x, 1.98, z, 0.3)
+    k.part(new T.TorusGeometry(0.115, 0.014, 8, 24), copper, x, 1.98, z, 0, 0, half)
   } else if (i === 1) {
-    // Alternating facets of the little crystal fern.
-    taper(k, [[x, 1.566, z], [x - 0.023, 1.772, z], [x, 2.114, z]], 0.019, 0.01, '#a958a8')
-    for (let j = 0; j < 7; j++) {
-      const s = j % 2 ? 1 : -1
-      k.part(new T.OctahedronGeometry().scale(0.046, 0.12, 0.039), j % 3 ? '#cd75ef' : '#f7a5ed',
-        x + s * 0.049, 1.7 + 0.061 * j, z + 0.023, 0.4, -s * 0.55)
-    }
-    k.part(new T.OctahedronGeometry().scale(0.063, 0.147, 0.056), '#f89bff', x, 2.183, z, 0.53)
+    k.drum(x, 1.96, z, 0.072, 0.44, '#252a34', 0.072, 12)
+    k.drum(x, 1.96, z, 0.036, 0.54, '+#ff2e97', 0.036, 10)
+    for (const y of [1.74, 2.18]) k.drum(x, y, z, 0.092, 0.04, '#fcee09', 0.092, 12)
   } else {
-    taper(k, [[x + 0.034, 2.146, z], [x + 0.079, 2.062, z], [x - 0.065, 1.942, z],
-      [x - 0.072, 1.809, z], [x + 0.062, 1.769, z], [x + 0.066, 1.848, z],
-      [x + 0.012, 1.828, z]], 0.046, 0.009, '#ccdb53')
-    k.oval(x, 2.176, z, 0.107, 0.094, 0.086, '#c1df57')
-    k.oval(x - 0.02, 2.191, z + 0.067, 0.065, 0.061, 0.041, '#fff3bc')
-    k.oval(x - 0.039, 2.198, z + 0.102, 0.029, 0.036, 0.017, ink)
-    k.oval(x - 0.05, 2.214, z + 0.117, 0.008, 0.009, 0.005, mint)
-    for (let j = 0; j < 4; j++)
-      k.oval(x + 0.064 - j * 0.035, 2.034 - j * 0.027, z + 0.04, 0.013, 0.012, 0.008, '#718534')
+    k.drum(x, 1.97, z, 0.052, 0.54, '+#fcee09', 0.052, 12)
+    for (let j = 0; j < 5; j++)
+      k.part(new T.TorusGeometry(0.088, 0.014, 6, 20), copper, x, 1.77 + j * 0.1, z, 0, 0, half)
   }
 }
 
 export function specimenBank(group: T.Group, k: Kit) {
   const trace = oscilloscope(group, k)
-  const z = 0.307
-  const streams = ['#56ffed', '#de86ff', '#e3ff61'].map((color, i) => {
+  const z = 0.34
+  const streams = ['#00f5d4', '#ff2e97', '#fcee09'].map((color, i) => {
     const x = 3.385 + i * 0.395, u = 2.55 + i * 0.199
     const light = '+' + color
     disc(k, u, 1.846, 0.323, 0.038, 0.047, ink)
@@ -168,24 +158,12 @@ export function specimenBank(group: T.Group, k: Kit) {
     pipe(k, [[u, 1.694, 0.404], [u, 1.638, 0.44], [u + 0.011, low + 0.119, 0.414],
       [u + 0.128, low, z], [x - 0.11, low, z], [x, low + 0.037, z], [x, 1.528, z]], 0.024, copper)
     k.drum(u, 1.57, 0.438, 0.038, 0.071, brass, 0.038, 8)
-    if (i === 1) k.drum(x, 2.586, z, 0.028, 0.17, copper)
-    for (const s of [-1, 1]) {
-      const y = 2.001 + 0.469 * s
-      k.box(x, y, 0.243, 0.198, 0.077, 0.21, ink)
-      k.drum(x, y, z, 0.163, 0.089, brass)
-      k.drum(x, y - 0.045 * s, z, 0.164, 0.021, ink)
-      k.drum(x, y - 0.059 * s, z, 0.137, 0.01, light)
-      k.drum(x, y + 0.061 * s, z, s > 0 ? 0.141 : 0.064, 0.05, copper, s > 0 ? 0.064 : 0.141)
-      k.drum(x, y + 0.102 * s, z, 0.056, 0.05, brass, 0.056, 8)
-      screw(k, x, y, z + 0.164)
-    }
-    vessel(group, 0.147, 0.845, color, false).position.set(x, 1.579, z)
-    specimen(k, i, x, z)
-    return aerate(group, x, 1.589, z, 0.121, 0.824, light)
+    energyModule(k, i, x, z)
+    return aerate(group, x, 1.64, z, 0.1, 0.68, color)
   })
-  pipe(k, [[3.385, 2.55, z], [3.385, 2.608, z], [3.459, 2.663, z],
-    [4.1, 2.663, z], [4.175, 2.608, z], [4.175, 2.55, z]], 0.028, copper)
-  k.drum(3.78, 2.67, z, 0.048, 0.076, brass, 0.048, 8)
+  pipe(k, [[3.385, 2.52, z], [3.385, 2.58, z], [3.459, 2.63, z],
+    [4.1, 2.63, z], [4.175, 2.58, z], [4.175, 2.52, z]], 0.028, copper)
+  k.drum(3.78, 2.64, z, 0.048, 0.076, '#fcee09', 0.048, 8)
   return (time: number, speed: number) => {
     trace(time, speed)
     for (const bubbles of streams) bubbles(time)

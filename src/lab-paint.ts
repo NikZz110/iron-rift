@@ -24,8 +24,8 @@ vec3 spill(vec3 p, vec3 n) {
   vec3 c = vec3(0.);
   float wall = min(min(p.x+3.,6.92-p.x),min(p.z+7.5,8.5-p.z));
   float band = 1.-smoothstep(.02,1.35,length(vec2(wall-.31,p.y-3.18)));
-  c += vec3(.34,.078,.49)*band;
-  c += vec3(.075,.24,.45)*(1.-smoothstep(.06,1.17,length(vec2(abs(p.x-2.)-3.55,p.y-3.86))));
+  c += vec3(.06,.32,.29)*band;
+  c += vec3(.34,.26,.04)*(1.-smoothstep(.06,1.17,length(vec2(abs(p.x-2.)-3.55,p.y-3.86))));
   if (p.x > 3.25) {
     vec3 bench = vec3(6.26,2.69,clamp(p.z,-6.45,1.73))-p;
     float strip = lamp(bench,3.04,n)*(.85+.15*cos((p.z+2.35)*3.51));
@@ -39,9 +39,9 @@ vec3 spill(vec3 p, vec3 n) {
                   + textureLod(roomVolume,start+ray*.43,2.7).r*.31;
       strip *= 1.-min(.82,shade);
     }
-    c += vec3(1.11,1.03,.59)*strip;
-    c += vec3(.97,.64,.19)*lamp(vec3(6.42,1.65,clamp(p.z,2.63,4.45))-p,2.29,n);
-    c += vec3(.35,.051,.77)*lamp(vec3(5.96,.5,clamp(p.z,-4.95,.28))-p,1.12,n);
+    c += vec3(1.18,1.04,.64)*strip;
+    c += vec3(1.02,.76,.22)*lamp(vec3(6.42,1.65,clamp(p.z,2.63,4.45))-p,2.29,n);
+    c += vec3(.06,.34,.31)*lamp(vec3(5.96,.5,clamp(p.z,-4.95,.28))-p,1.12,n);
   }
   if (p.x < 1.) {
     vec3 task = vec3(-2.308,1.699,-4.89)-p;
@@ -89,7 +89,7 @@ export function chamberPaint(root: T.Group) {
         .replace('#include <opaque_fragment>', `
           ${paintBands}
           vec3 local = spill(roomPoint, normalize(roomNormal));
-          paint *= vec3(.78,.87,1.);
+          paint *= vec3(.90,.92,.95);
           paint += local * (diffuseColor.rgb*.87 + vec3(.028));
           paint *= 1.-.56*line*(1.-smoothstep(4.,10.,length(vViewPosition)));
           outgoingLight = paint;

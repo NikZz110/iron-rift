@@ -2,20 +2,68 @@ import * as T from 'three'
 import { casing } from './botany-equipment'
 import { kit, mount } from './lab-kit'
 import { disc } from './lab-instruments'
+import { texture } from './workshop'
 
-const brass = '#c18b43', iron = '#202f39', leather = '#855038'
+const brass = '#c47843', iron = '#252a34', leather = '#7d4c34'
 
-// Only the printed surfaces use image maps. Share a single set of UV
-// windows between the taped studies and the smaller folded seed packets.
+// Procedural cyberpunk blueprint studies & hazard mat (with Node fallback for tests).
 export function greenhouseArt(room: T.Group, shelf: T.Group, loader: Pick<T.TextureLoader, 'load'>) {
-  function print(name: string, tint: string) {
-    const map = loader.load('/artwork/botany-' + name + '.webp')
-    map.colorSpace = T.SRGBColorSpace
-    map.anisotropy = 8
+  function print(name: 'notes' | 'rug', tint: string) {
+    if (typeof document === 'undefined') {
+      const map = loader.load('/artwork/botany-' + name + '.webp')
+      map.colorSpace = T.SRGBColorSpace
+      map.anisotropy = 8
+      return new T.MeshBasicMaterial({ map, color: tint })
+    }
+    const map = name === 'rug'
+      ? texture(512, 256, (c) => {
+          c.fillStyle = '#252a34'
+          c.fillRect(0, 0, 512, 256)
+          c.strokeStyle = '#fcee09'
+          c.lineWidth = 14
+          c.strokeRect(12, 12, 488, 232)
+          c.strokeStyle = '#00f5d4'
+          c.lineWidth = 4
+          c.strokeRect(32, 32, 448, 192)
+          c.fillStyle = '#fcee09'
+          c.font = '900 28px monospace'
+          c.textAlign = 'center'
+          c.fillText('ARTIFACT BAY // 02', 256, 138)
+        })
+      : texture(512, 512, (c) => {
+          const cards = [
+            { ox: 0, oy: 0, title: 'RIFT CRYSTAL', color: '#00f5d4' },
+            { ox: 256, oy: 0, title: 'COIL WINDING', color: '#fcee09' },
+            { ox: 0, oy: 256, title: 'STAGE POWER', color: '#ff2e97' },
+            { ox: 256, oy: 256, title: 'AMP PINOUT', color: '#00f5d4' },
+          ] as const
+          for (const card of cards) {
+            c.save()
+            c.translate(card.ox, card.oy)
+            c.fillStyle = '#1b202b'
+            c.fillRect(0, 0, 256, 256)
+            c.strokeStyle = card.color
+            c.lineWidth = 5
+            c.strokeRect(10, 10, 236, 236)
+            c.fillStyle = card.color
+            c.font = 'bold 20px monospace'
+            c.fillText(card.title, 22, 44)
+            c.strokeStyle = '#fcee09'
+            c.lineWidth = 3
+            c.strokeRect(36, 70, 184, 110)
+            c.beginPath()
+            c.arc(128, 125, 34, 0, Math.PI * 2)
+            c.stroke()
+            c.fillStyle = '#d4d8e2'
+            c.fillRect(36, 198, 160, 8)
+            c.fillRect(36, 214, 116, 8)
+            c.restore()
+          }
+        })
     return new T.MeshBasicMaterial({ map, color: tint })
   }
-  const notes = print('notes', '#efe4d4')
-  const rug = print('rug', '#bacdd1')
+  const notes = print('notes', '#ffffff')
+  const rug = print('rug', '#ffffff')
 
   const mat = mount(room, 'Eye flower mat', 11.75, 0, -10.298, Math.PI - 0.023)
   const edge = kit(mat)

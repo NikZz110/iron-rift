@@ -239,16 +239,15 @@ export function breakfastNook(shop: Workshop) {
     box(back, 1.058, -14.29, 0.061, 0.097, 0.415, maple)
   }
   const gingham = texture(384, 416, c => {
-    c.fillStyle = '#faffd9'
+    // Clean modern graphite & cyber-yellow placemats (replacing old gingham).
+    c.fillStyle = '#2a303b'
     c.fillRect(0, 0, 384, 416)
-    c.fillStyle = '#117e7f70'
-    for (let i = 0; i < 416; i += 48) {
-      c.fillRect(i, 0, 24, 416)
-      c.fillRect(0, i, 384, 24)
-    }
-    c.strokeStyle = '#376c61'
+    c.strokeStyle = '#ffd60a'
+    c.lineWidth = 8
+    c.strokeRect(12, 12, 360, 392)
+    c.strokeStyle = '#00c4b4'
     c.lineWidth = 3
-    c.strokeRect(4, 4, 376, 408)
+    c.strokeRect(24, 24, 336, 368)
   })
   for (const x of [5.058, 5.823]) decal(x, 0.793, -14.288, 0.599, 0.672, 0, gingham, true)
   decal(5.751, 0.846, -14.39, 0.201, 0.31, 0, crossword(), true)

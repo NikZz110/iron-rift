@@ -3,12 +3,12 @@ import type { Solid } from './layout'
 
 // All room boundaries use the garage's coordinates. The wall segments below
 // drive both the rendered surfaces and the Rapier collision layout.
-export const sage = '#9ea969',
-  butter = '#f6e5ad',
-  peach = '#f4bbac',
-  stucco = '#3b404c',
-  corridor = '#f2deaa',
-  putty = '#b88e88'
+export const sage = '#7fb8b0',
+  butter = '#c5c9d1',
+  peach = '#b8b2a6',
+  stucco = '#4a5160',
+  corridor = '#bfb6a4',
+  putty = '#5d7d8a'
 type Axis = 'x' | 'z'
 type Panel = { solid: Solid; axis: Axis; negative: string; positive: string }
 export const panels: Panel[] = []
@@ -92,8 +92,9 @@ wall('x', 7.5, -15.44, -1.76, sage, butter, [
   [-3.3, 1.69, 'arch'],
 ])
 wall('x', 13.68, -8.52, -1.76, butter, peach, [[-4.85, 1.85, 'arch']])
-const terracotta = '#c36450'
-wall('x', 17.42, -15.44, -8.6, butter, terracotta)
+const terracotta = '#b86d4b'
+const accentTeal = '#288c94'
+wall('x', 17.42, -15.44, -8.6, accentTeal, terracotta)
 // The high end of the flight bridges a ground-floor passage. It opens
 // into the cross hall between the man cave and the front bedroom.
 export const passage = { z: -7.88, width: 1.16, height: 2.16 }

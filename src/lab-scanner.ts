@@ -7,14 +7,60 @@ import { texture } from './workshop'
 const ink = '#111e29', rubber = '#20333e', slate = '#425469', enamel = '#54858a'
 const nickel = '#a4bbaf', ivory = '#e6d9ac', brass = '#bd8447', half = Math.PI / 2
 
-// Keep the original atlas quadrant on a bowed screen. The luminous sweep
-// shares its height with the ring around the specimen, even when paused.
+// Procedural Kulibin portal-core & amp diagnostic oscilloscope (replaces brain-eye biotech atlas).
 function phosphor(parent: T.Group, x: number, y: number) {
-  const map = new T.TextureLoader().load('/artwork/lab-biotech.webp')
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 8
-  map.offset.set(0.006, 0.006)
-  map.repeat.set(0.488, 0.488)
+  const map = texture(512, 512, c => {
+    c.fillStyle = '#09151d'
+    c.fillRect(0, 0, 512, 512)
+    c.strokeStyle = '#153844'
+    c.lineWidth = 1.5
+    for (let g = 0; g <= 512; g += 32) {
+      c.beginPath(); c.moveTo(g, 0); c.lineTo(g, 512); c.stroke()
+      c.beginPath(); c.moveTo(0, g); c.lineTo(512, g); c.stroke()
+    }
+    c.fillStyle = '#122633'
+    c.fillRect(16, 16, 480, 44)
+    c.fillStyle = '#fcee09'
+    c.font = 'bold 22px monospace'
+    c.fillText('IRON M1LF · RIFT TRACKER', 28, 46)
+    // Band rescue radar & member status list (Tanya, Lena, Max, Den, Nikss).
+    const members: [string, string, string][] = [
+      ['ТАНЯ', 'HUB · OK', '#00f5d4'],
+      ['ЛЄНА', 'RIFT-01', '#fcee09'],
+      ['МАКС', 'RIFT-02', '#fcee09'],
+      ['ДЕН', 'RIFT-03', '#ff9e3d'],
+      ['NIKSS', 'SIGNAL?!', '#ff2e97'],
+    ]
+    members.forEach(([name, status, col], idx) => {
+      const yRow = 94 + idx * 38
+      c.fillStyle = '#111d29'
+      c.fillRect(24, yRow - 22, 232, 30)
+      c.fillStyle = col
+      c.fillRect(24, yRow - 22, 8, 30)
+      c.font = 'bold 18px monospace'
+      c.fillText(name, 42, yRow)
+      c.fillText(status, 152, yRow)
+    })
+    // Geometric portal reactor radar on right half.
+    c.strokeStyle = '#00f5d4'
+    c.lineWidth = 3
+    c.beginPath(); c.arc(380, 178, 92, 0, Math.PI * 2); c.stroke()
+    c.strokeStyle = '#ff2e97'
+    c.beginPath(); c.arc(380, 178, 56, 0, Math.PI * 2); c.stroke()
+    c.strokeStyle = '#fcee09'
+    c.beginPath()
+    c.moveTo(380, 118); c.lineTo(426, 178); c.lineTo(380, 238); c.lineTo(334, 178); c.closePath()
+    c.stroke()
+    // 14-band audio/portal equalizer along lower half.
+    c.fillStyle = '#00f5d4'
+    c.font = 'bold 16px monospace'
+    c.fillText('PORTAL FREQ EQUALIZER // 440Hz', 28, 326)
+    for (let b = 0; b < 14; b++) {
+      const bh = 36 + Math.abs(Math.sin(b * 0.9 + 0.5)) * 110
+      c.fillStyle = b % 3 === 0 ? '#00f5d4' : b % 3 === 1 ? '#fcee09' : '#ff2e97'
+      c.fillRect(28 + b * 33, 478 - bh, 24, bh)
+    }
+  })
   const glass = new T.PlaneGeometry(0.925, 0.936, 36, 36)
   const p = glass.attributes.position
   for (let i = 0; i < p.count; i++) {
@@ -27,7 +73,7 @@ function phosphor(parent: T.Group, x: number, y: number) {
   display.onBeforeCompile = shader => {
     shader.uniforms.sweep = sweep
     shader.fragmentShader = 'uniform float sweep;\n' + shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec2 st = (vMapUv - 0.006) / 0.488;
+      vec2 st = vMapUv;
       vec2 edge = abs(st * 2. - 1.);
       float stripe = abs(st.y - sweep);
       float halo = (1.-smoothstep(.0,.075,stripe))*.115 + (1.-smoothstep(.002,.005,stripe))*.62;
@@ -35,7 +81,7 @@ function phosphor(parent: T.Group, x: number, y: number) {
       float glint = (1.-smoothstep(.018,.021,abs(diagonal-.162))) +
         (1.-smoothstep(.005,.007,abs(diagonal-.201)));
       outgoingLight *= 1. - .44*smoothstep(.72,1.,max(edge.x,edge.y));
-      outgoingLight += vec3(.33,1.,.79)*halo + vec3(.085,.17,.19)*glint;
+      outgoingLight += vec3(.0,1.,.83)*halo + vec3(.085,.17,.19)*glint;
       outgoingLight += vec3(.006,.026,.032)*st.y;
       #include <opaque_fragment>
     `)
@@ -50,27 +96,22 @@ function phosphor(parent: T.Group, x: number, y: number) {
   }
 }
 
-// The doodle is the same little one-eyed creature that's in the sample.
+// Cyber-yellow high-voltage Kulibin workshop sticker (replaces one-eyed creature doodle).
 function sticker(desk: T.Group) {
   const map = texture(192, 192, c => {
-    c.fillStyle = '#edd195'
+    c.fillStyle = '#fcee09'
     c.fillRect(0, 0, 192, 192)
-    c.strokeStyle = '#443027'
-    c.fillStyle = '#443027'
-    c.lineCap = 'round'
-    c.lineWidth = 6
-    c.stroke(new Path2D('M50 72C40 16 153 15 142 74C139 130 45 119 50 72Z M66 60Q77 46 86 63 M90 87Q105 98 117 85'))
+    c.strokeStyle = '#181c24'
+    c.lineWidth = 10
+    c.strokeRect(8, 8, 176, 176)
+    c.fillStyle = '#181c24'
     c.beginPath()
-    c.ellipse(113, 65, 14, 17, -0.22, 0, Math.PI * 2)
+    c.moveTo(108, 28); c.lineTo(64, 102); c.lineTo(96, 102); c.lineTo(80, 162); c.lineTo(134, 86); c.lineTo(100, 86)
+    c.closePath()
     c.fill()
-    for (let i = 0; i < 5; i++) {
-      const x = 68 + i * 14, y = 156 + 13 * Math.sin(i * 5)
-      c.beginPath()
-      c.moveTo(x, 109)
-      c.bezierCurveTo(x + 11, 124, x - 12, 132, x + (i - 2) * 7, y)
-      c.stroke()
-    }
-    c.stroke(new Path2D('M37 53L24 45M32 73L17 74M156 68L173 64M157 85L172 88M84 33L77 17M112 33L121 16'))
+    c.font = 'bold 20px monospace'
+    c.textAlign = 'center'
+    c.fillText('HIGH VOLT', 96, 180)
   })
   const paper = new T.Mesh(new T.PlaneGeometry(0.126, 0.132), new T.MeshBasicMaterial({ map }))
   paper.position.set(0.476, 1.433, 0.222)

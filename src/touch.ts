@@ -129,7 +129,7 @@ export function touchControls(actions: Actions) {
     },
     select(item: Equipment['selected']) {
       link.hidden = item !== 'portal'
-      primary.textContent = item === 'portal' ? 'Portal' : item === 'xp20' ? 'Hold' : 'Press'
+      primary.textContent = item === 'portal' ? 'Portal' : 'Use'
     },
   }
 }

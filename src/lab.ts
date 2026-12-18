@@ -207,16 +207,16 @@ function calendar() {
 
 export function lab(shop: Workshop) {
   const { box, oval, cylinder, wire, decal, light } = shop
-  const base = '#22272f',
-    door = '#323944'
+  const base = '#2d3440',
+    door = '#3e4756'
   // Continuous U counter, including the open-legged return at the driveway end.
   for (const [x, z, w, d] of [
     [-2.77, -2.04, 0.86, 7.12],
     [-1.46, -5.17, 1.76, 0.86],
     [-1.43, 1.09, 1.82, 0.86],
   ]) {
-    box(x, 0.88, z, w, 0.09, d, '#3a322e')
-    box(x, 0.93, z, w + 0.012, 0.066, d + 0.012, '#646c76')
+    box(x, 0.88, z, w, 0.09, d, '#ffd60a')
+    box(x, 0.93, z, w + 0.012, 0.066, d + 0.012, '#8b95a4')
   }
   box(-2.81, 0.438, -2.12, 0.73, 0.85, 6.8, base)
   box(-1.51, 0.438, -5.22, 1.85, 0.85, 0.77, base)
@@ -536,14 +536,17 @@ export function utility(shop: Workshop) {
   )
   cylinder(2.9, 2.11, -4.63, 0.211, 0.242, '#c8832c', 0.143)
   light(2.9, 1.982, -4.63, 0.176, 0.022, 0.19, '#ffe383')
-  // Slotted steel uprights and four shelves along the kitchen wall.
+  // Slotted steel uprights and four shelves along the kitchen wall with cyber-yellow front strips.
   rackDetails(shop)
   for (const x of [2.406, 3.086])
     for (const Z of [-2.734, -0.448]) {
-      box(x, 1.14, Z, 0.069, 2.28, 0.072, '#434952')
+      box(x, 1.14, Z, 0.069, 2.28, 0.072, '#ffd60a')
       for (let i = 0; i < 13; i++) box(x - 0.036, 0.18 + i * 0.16, Z, 0.008, 0.072, 0.022, ink, 0, 0, false)
     }
-  for (const y of [0.123, 0.788, 1.446, 2.104]) box(2.747, y, -1.59, 0.763, 0.075, 2.345, '#525861')
+  for (const y of [0.123, 0.788, 1.446, 2.104]) {
+    box(2.747, y, -1.59, 0.763, 0.075, 2.345, '#596370')
+    box(2.362, y, -1.59, 0.016, 0.042, 2.26, '#fcee09')
+  }
   box(2.77, 0.362, -2.134, 0.477, 0.393, 0.739, '#2e3e38')
   box(2.77, 0.57, -2.134, 0.493, 0.066, 0.779, '#44574f')
   box(2.77, 0.36, -1, 0.49, 0.4, 0.632, '#695440')

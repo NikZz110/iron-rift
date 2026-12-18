@@ -7,7 +7,7 @@ import type { Cladding, Point } from './cladding'
 
 type Section = [z: number, height: number][]
 type Structure = Pick<Workshop, 'part' | 'box'>
-const fascia = '#2e2a30', ridge = '#3b3338', cream = '#3b404c'
+const fascia = '#2e3340', ridge = '#3b4252', cream = '#4d5566'
 
 // Hip caps follow the actual diagonal edges, including the short returns
 // on the skirt under the balcony.

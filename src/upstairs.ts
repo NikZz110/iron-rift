@@ -29,12 +29,12 @@ import {
   upperFloors,
 } from './upstairs-plan'
 
-const ivory = '#fff1d2',
-  walnut = '#753e30',
-  oak = '#ae7048',
-  gold = '#deac51',
-  rose = '#a4515a',
-  blue = '#538ba8',
+const ivory = '#dadde4',
+  walnut = '#69432a',
+  oak = '#a46c3e',
+  gold = '#ffd60a',
+  rose = '#d9534f',
+  blue = '#245b73',
   side = Math.PI / 2
 function shell(shop: Workshop) {
   const { box } = shop
@@ -65,7 +65,7 @@ function shell(shop: Workshop) {
         )
       strip(0.04, y, 0.08, h, paint)
       if (paint === outside) continue
-      const trim = paint === shellPink ? blue : paint === straw ? '#b7773f' : ivory
+      const trim = paint === shellPink ? '#2b243d' : paint === straw ? '#8c5a35' : '#4a3c30'
       if (y - h / 2 < level + 0.01 && kind !== 'upper portal wall')
         strip(0.097, level + 0.076, 0.037, 0.152, trim)
       if (y + h / 2 > 5.87) strip(0.102, 5.84, 0.045, 0.112, trim)
@@ -106,7 +106,7 @@ function shell(shop: Workshop) {
     if (cross) continue
     for (const s of [-1, 1])
       for (let i = 0; i < 6; i++) {
-        const tint = kind === 'balcony' ? ['#723933', '#9a4e42'] : ['#ecbcc0', '#ffddce']
+        const tint = kind === 'balcony' ? ['#d4a428', '#233240'] : ['#4a5233', '#2d3328']
         const h = window ? 1.84 : 2.428
         if (!window || center === desks.summer[0])
           shop.part(
@@ -138,7 +138,7 @@ function shell(shop: Workshop) {
       deckWidth,
       0.02,
       plank - 0.004,
-      '#a66649',
+      '#4a342a',
       0,
       0,
       false,
@@ -205,7 +205,7 @@ function desk(shop: Workshop, footprint: Solid, paint: string) {
   for (const s of [-1, 1]) part(0.309 * s, 0.655, depth / 2 - 0.02, 0.055, 0.036, 0.058, gold)
   part(-0.486, 0.332, 0, 0.389, 0.609, 0.55, paint)
   for (let i = 0; i < 3; i++) {
-    part(-0.486, 0.141 + i * 0.188, 0.281, 0.34, 0.165, 0.029, facing === 1 ? '#bd734d' : '#c94d44')
+    part(-0.486, 0.141 + i * 0.188, 0.281, 0.34, 0.165, 0.029, facing === 1 ? '#4d352d' : '#4a2630')
     part(-0.486, 0.144 + i * 0.188, 0.309, 0.052, 0.032, 0.031, walnut)
   }
   part(0, 0.827, 0, 0.346, 0.023, 0.24, ivory)
@@ -287,27 +287,26 @@ function crossHall(shop: Workshop) {
     bottom = hallEnd - 0.08
   const depth = bottom - top
   const floor = texture(1536, 384, (c) => {
-    c.fillStyle = '#956341'
+    c.fillStyle = '#332620'
     c.fillRect(0, 0, 1536, 384)
     for (let i = 0; i < 32; i++)
       for (let j = -1; j < 3; j++) {
         const v = 280 * j + ((i * 117) % 280)
-        c.fillStyle = ['#dcb279', '#e4bc85', '#deb17b', '#eec792'][(i * 3 + j + 4) % 4]
+        c.fillStyle = ['#513c30', '#584235', '#4c382d', '#5d4638'][(i * 3 + j + 4) % 4]
         c.fillRect(i * 48 + 0.8, v, 46.6, 278.6)
-        c.fillStyle = '#9c5d3426'
+        c.fillStyle = '#24181430'
         c.fillRect(i * 48 + 7, v + 43, 1.5, 148)
       }
-    // Paint the runner into the boards. Two transparent decals otherwise
-    // change order as the camera moves between the doors.
+    // Paint the vibrant petrol-and-cyber-yellow runner into the warm oak boards.
     c.translate(76, 74)
     c.scale(1, 0.615)
-    c.fillStyle = '#a04639'
+    c.fillStyle = '#245866'
     c.fillRect(0, 0, 1384, 384)
     for (const [inset, thick, tint] of [
-      [5, 10, '#752f2b'],
-      [28, 5, '#eaa468'],
-      [38, 2, '#ffca91'],
-      [58, 3, '#893a2f'],
+      [5, 10, '#1c3a44'],
+      [28, 6, '#ffd60a'],
+      [40, 3, '#00f5d4'],
+      [58, 3, '#1c3a44'],
     ] as const) {
       c.strokeStyle = tint
       c.lineWidth = thick
@@ -318,10 +317,10 @@ function crossHall(shop: Workshop) {
       c.translate(116 + 144 * i, 192)
       c.scale(0.81, 1.31)
       c.rotate(Math.PI / 4)
-      c.strokeStyle = '#bd6247'
-      c.lineWidth = 5
+      c.strokeStyle = '#ff9e3d'
+      c.lineWidth = 6
       c.strokeRect(-50, -50, 100, 100)
-      c.fillStyle = '#893a32'
+      c.fillStyle = '#ffd60a'
       c.fillRect(-18, -18, 36, 36)
       c.restore()
     }
@@ -333,15 +332,15 @@ function crossHall(shop: Workshop) {
     [22.408, -10.4, 1],
     [21.015, -10.56, -1],
   ]) {
-    box(x, 1.165, z + 0.017 * sign, 0.122, 0.179, 0.023, ivory)
-    box(x, 1.164, z + 0.034 * sign, 0.05, 0.083, 0.024, '#bb966a', 0, 0.19)
+    box(x, 1.165, z + 0.017 * sign, 0.122, 0.179, 0.023, '#2b2e38')
+    box(x, 1.164, z + 0.034 * sign, 0.05, 0.083, 0.024, '#5a5f6e', 0, 0.19)
   }
   for (const x of [20.45, 24.13]) ceiling(shop, x, hallCenter)
-  painting(shop, 25.905, 1.575, hallCenter, 1.19, 0.816, -side, 'canoe', 'walnut', 0.05)
-  painting(shop, 18.22, 1.566, -10.365, 0.92, 0.674, 0, 'boat', 'pine', 0.061)
-  painting(shop, 21.69, 1.477, -10.365, 0.922, 0.652, 0, 'foal')
-  painting(shop, 24.852, 1.58, -10.365, 1.025, 0.721, 0, 'bridge', 'walnut')
-  for (const [i, subject] of (['poppies', 'swallowtail', 'wren'] as const).entries())
+  painting(shop, 25.905, 1.575, hallCenter, 1.19, 0.816, -side, 'kistaWide', 'charcoal', 0.04)
+  painting(shop, 18.22, 1.566, -10.365, 0.92, 0.674, 0, 'motorfest', 'charcoal', 0.04)
+  painting(shop, 21.69, 1.477, -10.365, 0.922, 0.652, 0, 'gophop', 'charcoal')
+  painting(shop, 24.852, 1.58, -10.365, 1.025, 0.721, 0, 'frogLive', 'charcoal')
+  for (const [i, subject] of (['ironTour', 'neonBolt', 'metalRift'] as const).entries())
     painting(
       shop,
       22.13 + i * 0.615,
@@ -351,10 +350,10 @@ function crossHall(shop: Workshop) {
       0.563,
       Math.PI,
       subject,
-      'sage',
+      'charcoal',
       0.022,
     )
-  painting(shop, 24.94, 1.538, hallEnd - 0.117, 1.103, 0.785, Math.PI, 'ducks', 'walnut', 0.067)
+  painting(shop, 24.94, 1.538, hallEnd - 0.117, 1.103, 0.785, Math.PI, 'kistaSq', 'charcoal', 0.04)
 }
 function tuftedCarpet(shop: Workshop, x: number, z: number, w: number, d: number, ink: string) {
   const fibers = texture(768, 768, (c) => {
@@ -376,20 +375,23 @@ function tuftedCarpet(shop: Workshop, x: number, z: number, w: number, d: number
 }
 function morty(shop: Workshop) {
   const { box, oval, decal } = shop
-  cloth(shop, 23.82, -13, 4.24, 4.88, '#899539')
-  // Short, broken tufts on the two carpets, like the drawn floor texture.
-  tuftedCarpet(shop, 23.82, -13, 4.24, 4.88, '#454725')
+  // Neon purple-turquoise band chill room.
+  cloth(shop, 23.82, -13, 4.24, 4.88, '#324859')
+  tuftedCarpet(shop, 23.82, -13, 4.24, 4.88, '#233442')
+  // Subtle neon LED strips along the room header (clear of portals).
+  shop.light(23.82, 2.55, -15.41, 3.6, 0.04, 0.04, '#00f5d4')
+  shop.light(25.92, 2.55, -13.0, 0.04, 0.04, 3.8, '#ff2e97')
   mortyCollection(shop)
   shelfToys(shop)
   ceiling(shop, 23.82, -13)
   mortyDetails(shop)
   makeBed(shop, 'morty')
   elephantLamp(shop)
-  desk(shop, desks.morty, '#b34738')
-  dresser(shop, 25.62, -14.69, 1.17, 1.55, '#99624a', '#c4875f', true)
+  desk(shop, desks.morty, '#2b3242')
+  dresser(shop, 25.62, -14.69, 1.17, 1.55, '#2b3242', '#3c4960', true)
   box(21.748, 1.031, -11.28, 0.068, 2.063, 1.168, walnut)
   for (const s of [-1, 1]) box(21.954, 1.036, -11.28 + 0.565 * s, 0.466, 2.067, 0.071, walnut)
-  const bindings = ['#b43d48', '#a1b667', '#f5ae51', '#49779b', '#ac637a', '#e3dac6']
+  const bindings = ['#5c2834', '#2c3c4c', '#7a5a32', '#343b4d', '#4c2c40', '#484a54']
   for (let j = 0; j < 6; j++) {
     const h = 0.106 + j * 0.392
     box(21.976, h, -11.28, 0.452, 0.058, 1.144, oak)
@@ -398,30 +400,17 @@ function morty(shop: Workshop) {
       const a = 0.209 + 0.09 * Math.sin(j + 2 * k) ** 2
       const z = -10.826 - k * 0.097
       box(22.055, h + 0.033 + a / 2, z, 0.217, a, 0.081, bindings[(k + 3 * j) % 6])
-      box(22.165, h + 0.084, z, 0.01, 0.017, 0.067, ivory, 0, 0, false)
-      box(22.165, h + a - 0.026, z, 0.01, 0.044, 0.041, ivory, 0, 0, false)
+      box(22.165, h + 0.084, z, 0.01, 0.017, 0.067, '#b5aa98', 0, 0, false)
+      box(22.165, h + a - 0.026, z, 0.01, 0.044, 0.041, '#b5aa98', 0, 0, false)
     }
   }
-  // Basketball, books and the alien on the headboard shelf.
-  oval(22.061, 0.272, -11.578, 0.134, 0.134, 0.134, '#d27a39')
-  for (const tilt of [0.27, 1.84])
-    shop.wire(
-      Array.from({ length: 25 }, (_, i) => {
-        const a = (i * Math.PI) / 12
-        return [
-          22.061 + 0.134 * Math.cos(a),
-          0.272 + 0.134 * Math.sin(a) * Math.sin(tilt),
-          -11.578 + 0.134 * Math.sin(a) * Math.cos(tilt),
-        ]
-      }),
-      0.004,
-      walnut,
-    )
+  // Studio monitor speaker & vinyl/books on the headboard shelf.
   box(23.24, 1.79, -15.25, 1.28, 0.067, 0.359, walnut)
   for (const x of [22.78, 23.7]) box(x, 1.624, -15.382, 0.058, 0.287, 0.092, walnut)
   for (let i = 0; i < 3; i++) box(23.079, 1.852 + i * 0.055, -15.236, 0.195, 0.054, 0.204, bindings[i])
-  oval(22.829, 1.962, -15.28, 0.119, 0.143, 0.12, '#68be88')
-  for (const s of [-1, 1]) oval(22.829 + s * 0.055, 1.996, -15.176, 0.022, 0.032, 0.023, '#352537')
+  box(22.829, 1.965, -15.26, 0.175, 0.245, 0.17, '#222630')
+  shop.cylinder(22.829, 1.995, -15.17, 0.052, 0.014, '#14171f', 0.052, 'z')
+  shop.cylinder(22.829, 1.91, -15.17, 0.032, 0.012, '#00f5d4', 0.032, 'z')
   for (const s of [-1, 1])
     for (let i = 0; i < 4; i++)
       box(
@@ -431,9 +420,9 @@ function morty(shop: Workshop) {
         0.051,
         1.644,
         0.089,
-        i % 2 ? blue : '#709eca',
+        i % 2 ? '#232a38' : '#2e384b',
       )
-  // Pennant by the window.
+  // Iron M1LF rock pennant by the window.
   decal(
     24.6,
     1.973,
@@ -443,27 +432,27 @@ function morty(shop: Workshop) {
     0,
     texture(480, 320, (c) => {
       const felt = new Path2D('M8 309L427 15L469 209Z')
-      c.fillStyle = '#104e40'
+      c.fillStyle = '#1b1d28'
       c.fill(felt)
-      c.strokeStyle = '#462b23'
+      c.strokeStyle = '#ff2e97'
       c.lineWidth = 12
       c.stroke(felt)
-      c.strokeStyle = '#fabc52'
-      c.lineWidth = 6
+      c.strokeStyle = '#00f5d4'
+      c.lineWidth = 5
       c.stroke(felt)
       c.lineWidth = 14
       c.stroke(new Path2D('M403 34L442 214'))
       for (const [x, y] of [[414, 46], [444, 191]]) {
-        c.fillStyle = ivory
+        c.fillStyle = '#00f5d4'
         c.beginPath()
         c.arc(x, y, 7, 0, Math.PI * 2)
         c.fill()
       }
-      c.fillStyle = ivory
-      c.font = 'bold 70px serif'
-      c.translate(167, 258)
+      c.fillStyle = '#f3f6ff'
+      c.font = 'bold 64px sans-serif'
+      c.translate(154, 258)
       c.rotate(-0.41)
-      c.fillText('SCIENCE', 0, 0, 256)
+      c.fillText('IRON M1LF', 0, 0, 266)
     }),
   )
   // Recessed rim and alternating double and triple rings.
@@ -504,23 +493,32 @@ function morty(shop: Workshop) {
   )
 }
 function summer(shop: Workshop) {
-  const { box, oval } = shop
-  cloth(shop, 19.2, -13, 4.68, 4.88, '#d3b797')
-  tuftedCarpet(shop, 19.2, -13, 4.68, 4.88, '#896349')
+  const { box, oval, cylinder } = shop
+  // Warm olive-yellow hobby/archive workshop with guitar combo amp & blueprints.
+  cloth(shop, 19.2, -13, 4.68, 4.88, '#968f70')
+  tuftedCarpet(shop, 19.2, -13, 4.68, 4.88, '#746e52')
   ceiling(shop, 19.2, -13)
   makeBed(shop, 'summer')
-  desk(shop, desks.summer, '#9b533f')
+  desk(shop, desks.summer, '#8f5e38')
+  // Procedural guitar combo amp resting on the hobby desk corner.
+  const ampX = 20.02, ampY = 0.99, ampZ = -15.05
+  box(ampX, ampY, ampZ, 0.44, 0.36, 0.24, '#1e222b')
+  box(ampX, ampY - 0.03, ampZ + 0.123, 0.38, 0.22, 0.012, '#303642')
+  box(ampX, ampY + 0.12, ampZ + 0.124, 0.38, 0.06, 0.014, '#ffd60a')
+  for (let i = 0; i < 4; i++)
+    cylinder(ampX - 0.12 + i * 0.065, ampY + 0.12, ampZ + 0.138, 0.014, 0.018, '#161920', 0.013, 'z')
+  shop.light(ampX + 0.15, ampY + 0.12, ampZ + 0.136, 0.018, 0.018, 0.01, '#00f5d4')
   const [x, , z, w, h] = summerDresser
-  dresser(shop, x, z, w - 0.051, h, '#b67e53', '#edbc80')
+  dresser(shop, x, z, w - 0.051, h, '#8c5b36', '#b8824e')
   const [u, , v, depth, height, d] = wardrobe
   for (const s of [-1, 1]) {
     const at = v + (s * d) / 4
     box(u, height / 2, at, depth - 0.044, height, d / 2, walnut)
-    box(u - 0.321, height / 2, at, 0.063, height - 0.129, d / 2 - 0.051, '#c87a76')
-    box(u - 0.358, height / 2, at, 0.018, height - 0.31, d / 2 - 0.182, '#d58a81')
-    oval(u - 0.392, 1.078, v + s * 0.114, 0.039, 0.04, 0.039, walnut)
+    box(u - 0.321, height / 2, at, 0.063, height - 0.129, d / 2 - 0.051, '#7c5334')
+    box(u - 0.358, height / 2, at, 0.018, height - 0.31, d / 2 - 0.182, '#9e6d44')
+    oval(u - 0.392, 1.078, v + s * 0.114, 0.039, 0.04, 0.039, gold)
   }
-  box(u, height, v, depth + 0.029, 0.091, d + 0.071, rose)
+  box(u, height, v, depth + 0.029, 0.091, d + 0.071, '#5e3c26')
   summerCollection(shop)
   summerDetails(shop)
 }
@@ -532,7 +530,7 @@ export function upstairs(scene: T.Scene) {
   summer(shop)
   morty(shop)
   parentsSuite(shop)
-  tuftedCarpet(shop, 22.52, -5.6, 6.84, 5.84, '#265d63')
+  tuftedCarpet(shop, 22.52, -5.6, 6.84, 5.84, '#2a414f')
   ceiling(shop, 22.52, -5.02)
   batch.finish()
 }

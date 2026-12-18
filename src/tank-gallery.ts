@@ -4,9 +4,9 @@ import { disc, screw } from './lab-instruments'
 import { lettering } from './control-lettering'
 import { gallery, tankTreads } from './underground-plan'
 
-const ironGate = '#192734', ink = '#0e1722', frame = '#263843', steel = '#47616a', silver = '#728d91'
-const copper = '#ce8843'
-const teal = '+#71f6e0', ice = '+#c5ffff', amber = '+#ffbb57', half = Math.PI / 2
+const ironGate = '#1c212c', ink = '#141720', frame = '#252a34', steel = '#3c4557', silver = '#7d8796'
+const copper = '#c47843'
+const teal = '+#00f5d4', ice = '+#00f5d4', amber = '+#fcee09', half = Math.PI / 2
 
 function lift(room: T.Group) {
   const shaft = mount(room, 'Freight lift', 9.17, 0, -0.94, half)
@@ -248,8 +248,8 @@ export function galleryRoom(room: T.Group) {
   }
   const { box } = k
   // Put the destination on the exposed edge of the catwalk above the door.
-  box(11.75, 3.007, -8.031, 1.462, 0.303, 0.108, ink)
-  lettering(k, 'BOTANY', 11.75, 3.007, -7.965, 0.143, ice)
+  box(11.75, 3.007, -8.031, 1.72, 0.303, 0.108, ink)
+  lettering(k, 'ARTIFACT BAY', 11.75, 3.007, -7.965, 0.105, amber)
   // Raised service lines run from the reservoirs under the west gallery.
   box(7.156, 1.64, -4.104, 0.151, 2.844, 4.196, frame)
   box(7.148, 3.369, -4.495, 0.141, 1.226, 9.813, ironGate)

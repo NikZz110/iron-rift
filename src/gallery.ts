@@ -46,7 +46,8 @@ const customArt = {
 
 type Tile = (typeof sheets)[keyof typeof sheets][number]
 type CustomArtKey = keyof typeof customArt
-type Subject = Tile | keyof typeof drawings | CustomArtKey
+type DarkPosterKey = 'ironTour' | 'metalRift' | 'neonBolt'
+type Subject = Tile | keyof typeof drawings | CustomArtKey | DarkPosterKey
 type Context = CanvasRenderingContext2D
 
 // Пасхалки Iron M1LF у картинах та постерах по всьому будинку.
@@ -61,9 +62,84 @@ const houseOverrides: Partial<Record<Tile, CustomArtKey>> = {
   fairway: 'kistaWide',
   mustard: 'frogLive',
   pony: 'kistaSq',
+  butterfly: 'kistaSq',
+  golfer: 'frogLive',
+  umbrella: 'motorfest',
+  pears: 'gophop',
+  lemons: 'kistaWide',
+  orchard: 'motorfest',
+  daisies: 'kistaSq',
 }
 
-const prints: Partial<Record<Subject, (c: Context) => void>> = { ...drawings }
+const darkPosters: Record<DarkPosterKey, (c: Context) => void> = {
+  ironTour: (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 125)
+    g.addColorStop(0, '#181428')
+    g.addColorStop(0.58, '#4a1d44')
+    g.addColorStop(1, '#c9503b')
+    c.fillStyle = g
+    c.fillRect(0, 0, 100, 125)
+    c.strokeStyle = '#00f5d4'
+    c.lineWidth = 2.6
+    c.strokeRect(5, 5, 90, 115)
+    c.fillStyle = '#0e1018'
+    c.beginPath()
+    c.arc(50, 56, 24, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = '#ff2e97'
+    c.lineWidth = 2.4
+    c.stroke()
+    c.fillStyle = '#00f5d4'
+    c.font = 'bold 15px sans-serif'
+    c.textAlign = 'center'
+    c.fillText('IRON M1LF', 50, 26)
+    c.fillStyle = '#ffdf8e'
+    c.font = 'bold 11px monospace'
+    c.fillText('METAL SHOW', 50, 104)
+  },
+  metalRift: (c) => {
+    c.fillStyle = '#12151f'
+    c.fillRect(0, 0, 100, 125)
+    const glow = c.createRadialGradient(50, 62, 4, 50, 62, 46)
+    glow.addColorStop(0, '#00f5d4cc')
+    glow.addColorStop(0.45, '#ff2e9766')
+    glow.addColorStop(1, '#12151f00')
+    c.fillStyle = glow
+    c.fillRect(0, 0, 100, 125)
+    c.strokeStyle = '#00f5d4'
+    c.lineWidth = 2.2
+    c.beginPath()
+    c.moveTo(50, 16)
+    c.lineTo(78, 62)
+    c.lineTo(50, 108)
+    c.lineTo(22, 62)
+    c.closePath()
+    c.stroke()
+    c.fillStyle = '#f2f7ff'
+    c.font = 'bold 13px sans-serif'
+    c.textAlign = 'center'
+    c.fillText('RIFT LIVE', 50, 66)
+  },
+  neonBolt: (c) => {
+    c.fillStyle = '#14131c'
+    c.fillRect(0, 0, 100, 125)
+    c.fillStyle = '#ff2e97'
+    c.beginPath()
+    c.moveTo(58, 12)
+    c.lineTo(28, 68)
+    c.lineTo(50, 68)
+    c.lineTo(40, 112)
+    c.lineTo(74, 54)
+    c.lineTo(52, 54)
+    c.closePath()
+    c.fill()
+    c.strokeStyle = '#00f5d4'
+    c.lineWidth = 2.2
+    c.stroke()
+  },
+}
+
+const prints: Partial<Record<Subject, (c: Context) => void>> = { ...drawings, ...darkPosters }
 
 function drawCover(img: HTMLImageElement) {
   return (c: Context) => {
@@ -145,12 +221,13 @@ export async function loadGallery() {
 }
 
 const frames = {
-  maple: '#ca9562',
-  walnut: '#90563d',
-  sage: '#919162',
-  crimson: '#af4642',
-  rose: '#b06d65',
-  pine: '#447364',
+  maple: '#5c4134',
+  walnut: '#3b2824',
+  sage: '#363b46',
+  crimson: '#6b2a34',
+  rose: '#54323a',
+  pine: '#2a3d42',
+  charcoal: '#232630',
 }
 
 // Drawings share a 100 × 125 coordinate system. Insets and mitres use
@@ -205,7 +282,12 @@ export function painting(
         c.lineTo(i ? a - rim : rim, j ? b - rim : rim)
       }
     c.stroke()
-    c.fillStyle = key === 'umbrella' ? '#f5da92' : '#fff4db'
+    const darkMat =
+      frame === 'charcoal' ||
+      key in customArt ||
+      key in darkPosters ||
+      key in houseOverrides
+    c.fillStyle = darkMat ? '#1a1d26' : key === 'umbrella' ? '#f5da92' : '#fff4db'
     c.fillRect(rim, rim, a - rim * 2, b - rim * 2)
     const inset = rim + mat * scale
     picture(c, key, inset)
@@ -218,7 +300,7 @@ export function painting(
   decal(x + face * Math.sin(angle), y, z + face * Math.cos(angle), w - 0.009, h - 0.009, angle, map)
 }
 
-export function printTexture(key: Tile | CustomArtKey, width = 180, height = 224) {
+export function printTexture(key: Tile | CustomArtKey | DarkPosterKey, width = 180, height = 224) {
   const map = texture(width, height, (c) => picture(c, key, 0))
   map.name = key
   return map
