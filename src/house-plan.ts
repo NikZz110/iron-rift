@@ -6,7 +6,7 @@ import type { Solid } from './layout'
 export const sage = '#9ea969',
   butter = '#f6e5ad',
   peach = '#f4bbac',
-  stucco = '#ffefc9',
+  stucco = '#3b404c',
   corridor = '#f2deaa',
   putty = '#b88e88'
 type Axis = 'x' | 'z'

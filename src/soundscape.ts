@@ -1,7 +1,6 @@
 import type { Mixer } from './audio'
 import type { loadArt } from './art'
 import type { houseActions } from './house-actions'
-import type { KitchenWalk } from './kitchen-walk'
 import type { LabActions } from './lab-actions'
 import type { Point, Passage } from './portals'
 import { cruiser, mugPosition, type Room } from './layout'
@@ -59,7 +58,7 @@ export class Soundscape {
   private lastRoom: Room = 'garage'
 
   constructor(private mix: Mixer, private house: House, private lab: LabActions,
-    private walk: KitchenWalk, private art: Art) {}
+    private art: Art) {}
 
   private changed(key: string, value: number | boolean) {
     const old = this.previous.get(key)
@@ -121,8 +120,6 @@ export class Soundscape {
     if (house.weatherOn) mix.loop('weather', 'weather', weather * 0.16, 1, display)
     if (this.changed('weather', house.weatherOn)) mix.cue('tune', 0.42, house.weatherOn ? 1 : 0.76, display)
     if (this.changed('golf', house.golfOn)) mix.cue('tune', 0.46 * golf, house.golfOn ? 1 : 0.76, television)
-    const birdie = house.jerry.putt > 12.76 && house.jerry.putt < 15.55
-    if (this.changed('birdie', birdie) && birdie && house.golfOn) mix.cue('claps', 0.29 * golf, 1, television)
     for (const sw of house.switches) {
       if (this.changed(sw.name, sw.on)) mix.cue('click', 0.34, sw.on ? 1 : 0.81, sw.plate.position)
     }
@@ -142,14 +139,6 @@ export class Soundscape {
         mix.cue('shut', soft ? 0.16 : small ? 0.27 : 0.5, rate, door)
       }
     }
-    const beth = this.walk.pose, jerry = house.jerry
-    if (this.changed('beth', beth.weight > 0) && beth.stride > 0.5) {
-      this.step('garage', { x: beth.x, y: 1, z: beth.z }, 0.12, 1.22)
-    }
-    if (this.changed('pour', beth.pour > 0)) mix.cue('cup', 0.14, 1.4, beth)
-    mix.loop('pour', 'liquid', 0.24 * beth.pour, 1.94, beth)
-    if (this.changed('jerry', Math.floor(jerry.distance / 0.47)) && jerry.stride > 0.3)
-      this.step('garage', { x: jerry.x, y: 1, z: jerry.z }, 0.14)
     if (this.changed('mug', this.art.mugRaised))
       mix.cue('cup', this.art.mugRaised ? 0.24 : 0.42, this.art.mugRaised ? 1.14 : 1, mugPosition)
   }
@@ -193,14 +182,10 @@ export class Soundscape {
     else this.residence(player, time)
     for (const [i, path] of portals.entries())
       mix.loop('portal' + i, 'vortex', 0.155, i ? 1.13 : 1, path.from.origin)
-    const { equipment, routine } = art
+    const { equipment } = art
     if (this.changed('run', equipment.running)) mix.cue('click', 0.28, equipment.running ? 1 : 0.71)
     if (equipment.running) mix.loop('tool', 'piston', 0.23)
     if (this.changed('button', equipment.pressing) && equipment.pressing) mix.cue('box', 0.52)
-    if (this.changed('companion', Math.floor(routine.phase / Math.PI + 0.5)) && routine.room === room && routine.stride > 0.25) {
-      const { x, y, z } = routine.position
-      this.step(room, { x, y: y + 0.9, z }, 0.135, 1.15)
-    }
     mix.finishFrame()
   }
 }

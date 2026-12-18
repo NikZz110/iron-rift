@@ -12,9 +12,9 @@ export function backyard(shop: Workshop, random: () => number) {
   const steps = gardenGround(shop, random)
   gardenCorner(shop)
   gardenShed(shop)
-  const wood = '#824935',
-    roof = '#744233',
-    plaster = '#ffedcd'
+  const wood = '#3f302c',
+    roof = '#33292b',
+    plaster = '#454a56'
   for (const [x, y, z, w, h, d, kind] of yard) {
     if (kind === 'post') box(x, y, z, w, h, d, wood)
   }
@@ -136,8 +136,8 @@ export function backyard(shop: Workshop, random: () => number) {
 
 function terrace(shop: Workshop) {
   const { box, cylinder, oval, wire } = shop
-  const brick = '#ae4446',
-    wood = '#824632',
+  const brick = '#5c383d',
+    wood = '#3f302c',
     iron = '#42414a',
     steel = '#a6abac'
   // Continue the low brick skirt up to each side of the glass.
@@ -146,7 +146,7 @@ function terrace(shop: Workshop) {
     [15.17, 26.1],
   ]) {
     box((a + b) / 2, 0.418, -15.615, b - a, 0.836, 0.041, brick, 0, 0, false)
-    box((a + b) / 2, 0.829, -15.65, b - a, 0.062, 0.122, '#90393c')
+    box((a + b) / 2, 0.829, -15.65, b - a, 0.062, 0.122, '#472c31')
   }
   for (const [x, w] of [
     [5.492, 3.682],

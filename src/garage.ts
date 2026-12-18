@@ -4,9 +4,6 @@ import { breakfast, movieNight, drapes } from './domestic'
 import { upstairs } from './upstairs'
 import { shell } from './house'
 import { downstairs } from './downstairs'
-import { kitchenPose, type KitchenWalk } from './kitchen-walk'
-import { addBeth } from './beth-smith'
-import { addSummer } from './summer-smith'
 import { rooms } from './rooms'
 import { backyard } from './yard'
 import * as T from 'three'
@@ -73,30 +70,30 @@ function concrete(random: () => number) {
 
 function facade(shop: Workshop) {
   const { box, cylinder, wire } = shop
-  const cream = '#fff1cc',
-    wood = '#653c32',
-    brick = '#a84249'
+  const graphite = '#3b404c',
+    wood = '#3a2d2b',
+    brick = '#5c383d'
   for (const s of [-1, 1]) {
-    box(s * 2.94, 1.83, 4.198, 0.916, 1.84, 0.009, cream)
+    box(s * 2.94, 1.83, 4.198, 0.916, 1.84, 0.009, graphite)
     box(s * 2.94, 0.459, 4.198, 0.916, 0.918, 0.009, brick)
-    box(s * 2.482, 1.362, 4.109, 0.078, 2.724, 0.255, '#887361')
+    box(s * 2.482, 1.362, 4.109, 0.078, 2.724, 0.255, '#2f333d')
     box(s * 1.841, 4.421, -0.8, 4.426, 0.174, 10.86, wood, -s * 0.566)
-    box(s * 1.841, 4.407, 4.663, 4.457, 0.162, 0.13, '#512e24', -s * 0.566)
-    box(s * 2.405, 2.784, 1.88, 0.059, 0.089, 4.17, '#918877')
-    box(s * 2.392, 2.342, 4.282, 0.061, 1.062, 0.085, '#988664', 0, 0.602)
+    box(s * 1.841, 4.407, 4.663, 4.457, 0.162, 0.13, '#282022', -s * 0.566)
+    box(s * 2.405, 2.784, 1.88, 0.059, 0.089, 4.17, '#535863')
+    box(s * 2.392, 2.342, 4.282, 0.061, 1.062, 0.085, '#4a4f59', 0, 0.602)
   }
   // The return along the alley exposes the back gable.
   for (let i = 0; i < 13; i++)
-    box(0, 3.387 + i * 0.164, -5.734, 6.69 - i * 0.512, 0.167, 0.124, cream, 0, 0, false)
-  box(0, 2.979, 4.178, 6.8, 0.565, 0.046, cream)
+    box(0, 3.387 + i * 0.164, -5.734, 6.69 - i * 0.512, 0.167, 0.124, graphite, 0, 0, false)
+  box(0, 2.979, 4.178, 6.8, 0.565, 0.046, graphite)
   for (let i = 0; i < 13; i++) {
     const width = 6.8 - i * 0.528
-    box(0, 3.33 + i * 0.166, 4.081, width, 0.17, 0.212, i < 2 ? cream : '#b29480', 0, 0, i >= 2)
+    box(0, 3.33 + i * 0.166, 4.081, width, 0.17, 0.212, i < 2 ? graphite : '#4a4345', 0, 0, i >= 2)
     if (i > 1)
       for (let j = -5; j < 6; j++) {
         const x = j * 0.582 + (i % 2) * 0.291
         if (Math.abs(x) < width * 0.5)
-          box(x, 3.33 + i * 0.166, 4.19, 0.011, 0.158, 0.008, '#77655a', 0, 0, false)
+          box(x, 3.33 + i * 0.166, 4.19, 0.011, 0.158, 0.008, '#2d282c', 0, 0, false)
       }
   }
   // Raised garage door with two recessed panel rows.
@@ -126,7 +123,7 @@ function facade(shop: Workshop) {
   )
 }
 
-export async function garage(scene: T.Scene, walk?: KitchenWalk) {
+export async function garage(scene: T.Scene) {
   await loadGallery()
   let seed = 134
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -215,8 +212,6 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
   const curtains = drapes(scene)
   await nextFrame()
   rooms(shop)
-  const beth = addBeth(scene)
-  const summer = addSummer(scene)
   downstairs(shop)
   await nextFrame()
   facade(shop)
@@ -226,15 +221,15 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
   shop.finish()
   await nextFrame()
   upstairs(scene)
-  scene.fog = new T.FogExp2('#b1d9fa', 0.0135)
-  scene.add(new T.HemisphereLight('#d3eaff', '#f3c7ba', 1.42))
-  const sun = new T.DirectionalLight('#ffe6b4', 3.54)
-  sun.position.set(-20, 35, 42.5)
+  scene.fog = new T.FogExp2('#5a345e', 0.0115)
+  scene.add(new T.HemisphereLight('#9e72bf', '#d67b56', 1.18))
+  const sun = new T.DirectionalLight('#ff9c54', 3.18)
+  sun.position.set(-26, 22, 42.5)
   const clouds = daylightSky(scene, sun.position)
   sun.castShadow = true
   // The upstairs rear corner reaches y=19.9 in the sun camera. Outside
   // this range a hard wedge of direct light appears through the walls.
-  Object.assign(sun.shadow.camera, { left: -44, right: 53, bottom: -28, top: 43, near: 0.5, far: 116 })
+  Object.assign(sun.shadow.camera, { left: -46, right: 54, bottom: -36, top: 46, near: 0.5, far: 120 })
   sun.shadow.mapSize.set(4096, 3072)
   sun.shadow.bias = -0.000065
   sun.shadow.normalBias = 0.018
@@ -291,17 +286,16 @@ export async function garage(scene: T.Scene, walk?: KitchenWalk) {
   lamp(18.22, 5.28, -7.89, '#ffecce', 10, 5.5)
   lamp(13.34, 2.44, -12.07, '#fff1d2', 16.3, 7.2, 'living room')
   lamp(5.27, 2.195, -3.92, '#ffda94', 12.6, 5.5, 'kitchen')
+  lamp(14.3, 2.15, -0.9, '#ffb866', 7.5, 6.0)
   lamp(-0.86, 2.32, 2.53, '#72ffd2', 5.8, 6.2)
   lamp(-0.54, 2.57, -3.91, '#ffcf8a', 6.5, 4.4)
   lamp(2.612, 1.973, -4.488, '#ff9d42', 4.2, 3.8)
   lamp(1.46, 2.5, -1.625, '#8ee8ff', 9.2, 6.2)
   lamp(-1.93, 1.399, 1.062, '#ffc978', 2.4, 3.4)
-  return (time: number, viewer?: T.Vector3Like, reduced = false) => {
+  return (time: number, _viewer?: T.Vector3Like, reduced = false) => {
     const ambient = reduced ? 0 : time
     breeze(ambient)
     clouds(ambient)
     curtains(ambient)
-    beth(walk?.pose ?? kitchenPose(ambient))
-    summer(time, viewer, reduced)
   }
 }

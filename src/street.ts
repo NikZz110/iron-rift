@@ -45,9 +45,9 @@ function forecourt({ box, decal }: Workshop) {
   box(15.45, 0.008, 4.154, 1.6, 0.02, 11.235, '#edd5b3')
   for (const s of [-1, 1]) {
     const x = 15.45 + 0.876 * s
-    box(x, 0.009, 4.154, 0.172, 0.03, 11.235, '#732d34')
+    box(x, 0.009, 4.154, 0.172, 0.03, 11.235, '#452a2f')
     for (let i = 0; i < 28; i++)
-      box(x, 0.019, -1.265 + 0.4 * i, 0.164, 0.032, 0.385, ['#ab3a47', '#b94f4d', '#a53844'][i % 3], 0, 0, false)
+      box(x, 0.019, -1.265 + 0.4 * i, 0.164, 0.032, 0.385, ['#613b40', '#6b4347', '#58343a'][i % 3], 0, 0, false)
   }
   for (let i = 0; i < 6; i++)
     box(15.45, 0.019, 0.982 + i * 1.6, 1.58, 0.003, 0.013, '#bc9677', 0, 0, false)
@@ -55,11 +55,11 @@ function forecourt({ box, decal }: Workshop) {
 
 function home(shop: Workshop) {
   const { box, decal, oval, cylinder, wire } = shop
-  const red = '#aa3b48'
+  const red = '#5c383d'
   exterior(shop)
   forecourt(shop)
   box(22.52, 0.36, 1.825, 7.12, 0.721, 1.468, red)
-  box(22.52, 0.733, 1.825, 7.21, 0.089, 1.54, '#bb5b59')
+  box(22.52, 0.733, 1.825, 7.21, 0.089, 1.54, '#4c3035')
   // Satellite dish, angled stand and receiver.
   box(5.43, 4.592, -3.49, 0.117, 0.984, 0.113, '#544448')
   oval(5.43, 4.976, -3.389, 0.514, 0.46, 0.128, '#acbcc0')

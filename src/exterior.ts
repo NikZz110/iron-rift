@@ -6,7 +6,7 @@ import { roofline } from './roof'
 import { texture, type Workshop } from './workshop'
 import { flower, spray } from './garden'
 
-const walnut = '#71372c', oak = '#a55a39', cream = '#fff1cb', iron = '#523139'
+const walnut = '#362a2a', oak = '#543d34', cream = '#323742', iron = '#26242c'
 
 function walls({ box }: Workshop, { wall }: Cladding) {
   // Follow the same cutouts as the room shells, including the sliding leaves.
@@ -31,7 +31,7 @@ function walls({ box }: Workshop, { wall }: Cladding) {
   wall('redBrick', 'west', 18.926, -1.6, 1, 0, 0.823)
   for (const [a, b] of [[3.4, 14.85], [16.05, 18.94]]) {
     wall('redBrick', 'front', -1.58, a, b, 0, 0.859)
-    box((a + b) / 2, 0.846, -1.563, b - a, 0.059, 0.096, '#853444')
+    box((a + b) / 2, 0.846, -1.563, b - a, 0.059, 0.096, '#482d32')
   }
   for (const [a, b] of [[3.32, 11.55], [15.17, 26.1]])
     wall('redBrick', 'back', -15.642, a, b, 0, 0.821)
@@ -41,17 +41,17 @@ function walls({ box }: Workshop, { wall }: Cladding) {
     wall('redBrick', 'front', 4.211, x - 0.458, x + 0.458, 0, 0.918)
     wall('plaster', 'front', 4.211, x - 0.458, x + 0.458, 0.918, 2.74)
   }
-  box(18.921, 0.833, -0.3, 0.096, 0.059, 2.6, '#853444')
-  box(26.115, 0.833, -7.3, 0.055, 0.059, 16.61, '#853444')
+  box(18.921, 0.833, -0.3, 0.096, 0.059, 2.6, '#482d32')
+  box(26.115, 0.833, -7.3, 0.055, 0.059, 16.61, '#482d32')
   // Edge boards hide the floor plate and finish the corners under the eaves.
-  box(26.113, 3.052, -9.06, 0.084, 0.185, 13.104, '#f4d7a3')
-  box(26.141, 2.959, -9.06, 0.062, 0.047, 13.104, '#ba8660')
-  box(21.4, 3.095, -15.635, 9.41, 0.203, 0.109, '#f8dbac')
+  box(26.113, 3.052, -9.06, 0.084, 0.185, 13.104, '#333843')
+  box(26.141, 2.959, -9.06, 0.062, 0.047, 13.104, '#272a32')
+  box(21.4, 3.095, -15.635, 9.41, 0.203, 0.109, '#353a45')
   for (const x of [16.71, 26.077]) {
     box(x, 4.621, -15.602, 0.126, 2.933, 0.12, cream)
     box(x, 4.79, deckStart, 0.104, 2.61, 0.118, cream)
   }
-  box(3.449, 3.222, 1.24, 0.145, 0.126, 5.94, '#ffdeaf')
+  box(3.449, 3.222, 1.24, 0.145, 0.126, 5.94, '#353a45')
   box(3.427, 1.621, 4.158, 0.077, 3.242, 0.109, cream)
   box(18.939, 1.81, 0.975, 0.155, 1.908, 0.142, cream)
   box(26.082, 1.81, 0.975, 0.128, 1.908, 0.142, cream)
@@ -62,12 +62,12 @@ function windowsAndTrim(shop: Workshop) {
   // Sky reflections on the outside only. The room-side view stays clear.
   const sky = texture(512, 288, c => {
     const g = c.createLinearGradient(0, 0, 0, 288)
-    g.addColorStop(0, '#578daa9c')
-    g.addColorStop(0.65, '#abe8ff7c')
-    g.addColorStop(1, '#d6f1e85e')
+    g.addColorStop(0, '#442c61a8')
+    g.addColorStop(0.62, '#a3527b82')
+    g.addColorStop(1, '#f29c6866')
     c.fillStyle = g
     c.fillRect(0, 0, 512, 288)
-    c.fillStyle = '#fffffa8a'
+    c.fillStyle = '#ffe5c470'
     c.fill(new Path2D('M0 217L141 0H163L0 251ZM0 274L178 0H186L0 287ZM338 288L512 20V46L355 288Z'))
   })
   for (const { axis, at, center, width, base, top } of windows) {
@@ -76,7 +76,7 @@ function windowsAndTrim(shop: Workshop) {
     decal(center, (top + base) / 2, at + s * 0.021, width, top - base, s < 0 ? Math.PI : 0, sky)
     if (s < 0) continue
     box(center, base - 0.048, at + 0.159, width + 0.409, 0.115, 0.299, walnut)
-    box(center, base + 0.013, at + 0.164, width + 0.422, 0.042, 0.309, '#c68156')
+    box(center, base + 0.013, at + 0.164, width + 0.422, 0.042, 0.309, '#5c4237')
     box(center, top + 0.061, at + 0.153, width + 0.327, 0.119, 0.199, walnut)
     for (const side of [-1, 1])
       box(center + side * width / 2, (top + base) / 2, at + 0.166, 0.11, top - base, 0.085, oak)
@@ -106,26 +106,26 @@ function windowsAndTrim(shop: Workshop) {
   box(rear, 4.808, -15.656, 1.853, 1.598, 0.132, walnut)
   for (const s of [-1, 1]) {
     const x = rear + 0.424 * s
-    box(x, 4.812, -15.749, 0.832, 1.487, 0.103, '#973933')
+    box(x, 4.812, -15.749, 0.832, 1.487, 0.103, '#4b2f33')
     for (let i = 0; i < 12; i++)
-      box(x, 4.165 + 0.116 * i, -15.802, 0.709, 0.104, 0.051, '#c4543b', 0, 0.251, false)
+      box(x, 4.165 + 0.116 * i, -15.802, 0.709, 0.104, 0.051, '#5e3b3f', 0, 0.251, false)
     for (const y of [4.227, 5.385])
       box(x + s * 0.374, y, -15.841, 0.237, 0.054, 0.027, iron)
   }
   box(rear, 5.623, -15.699, 2.003, 0.107, 0.229, walnut)
-  box(rear, 3.987, -15.812, 2.046, 0.253, 0.394, '#9d5138')
-  box(rear, 4.102, -15.812, 2.109, 0.067, 0.456, '#ce8052')
+  box(rear, 3.987, -15.812, 2.046, 0.253, 0.394, '#4b332d')
+  box(rear, 4.102, -15.812, 2.109, 0.067, 0.456, '#61443a')
   for (let i = 0; i < 5; i++) spray(shop, rear - 0.76 + i * 0.378, 4.168, -15.932, 0.216, 6)
   // Finish the rear sash with a deep ledge and corbels below the shutters.
   box(19.56, 4.009, -15.746, 2.787, 0.11, 0.327, walnut)
-  box(19.56, 4.069, -15.746, 2.806, 0.051, 0.341, '#cf8655')
+  box(19.56, 4.069, -15.746, 2.806, 0.051, 0.341, '#5e4337')
   decal(19.56, 4.81, -15.572, 1.504, 1.4, Math.PI, sky)
   decal(26.076, 4.81, -13, 1.269, 1.4, Math.PI / 2, sky)
   for (const s of [-1, 1]) {
     box(19.56 + s * 0.873, 3.901, -15.72, 0.116, 0.127, 0.29, oak, 0, 0.673)
-    box(26.155, 4.805, -13 + s * 0.911, 0.089, 1.524, 0.393, '#8e392f')
+    box(26.155, 4.805, -13 + s * 0.911, 0.089, 1.524, 0.393, '#482d31')
     for (let i = 0; i < 11; i++)
-      box(26.214, 4.158 + i * 0.13, -13 + s * 0.911, 0.044, 0.099, 0.322, '#be5a3f', -0.24, 0, false)
+      box(26.214, 4.158 + i * 0.13, -13 + s * 0.911, 0.044, 0.099, 0.322, '#5c3a3e', -0.24, 0, false)
   }
 }
 
@@ -156,9 +156,9 @@ function porch(shop: Workshop, paint: Cladding) {
     paint.face('chestnut', [end, 2.452, a], [end, 2.452, b], [x, peak, b], [x, peak, a])
   }
   box(x, peak, -1.007, 0.136, 0.092, 1.39, walnut)
-  box(x, 0.017, -1.044, 1.782, 0.055, 1.14, '#a54643')
+  box(x, 0.017, -1.044, 1.782, 0.055, 1.14, '#54353a')
   for (let i = 0; i < 5; i++)
-    box(x - 0.696 + i * 0.348, 0.049, -1.045, 0.34, 0.02, 1.096, i % 2 ? '#c36555' : '#ba554b')
+    box(x - 0.696 + i * 0.348, 0.049, -1.045, 0.34, 0.02, 1.096, i % 2 ? '#664348' : '#5c3b40')
   box(x, 0.066, -1.126, 1.061, 0.019, 0.577, '#683a2d')
   box(x, 0.079, -1.126, 0.998, 0.009, 0.509, '#c18b54')
   for (let j = -2; j <= 2; j++) box(x, 0.085, -1.126 + j * 0.091, 0.929, 0.004, 0.019, '#986137', 0, 0, false)
@@ -222,7 +222,7 @@ export function exterior(shop: Workshop) {
   paint.wall('redBrick', 'east', 26.086, 1.091, 2.56, 0, 0.71)
   for (let j = 0; j < 16; j++) {
     const x = 19.145 + j * 0.45
-    box(x, 0.752, 2.479, 0.443, 0.09, 0.278, j % 3 ? '#c46353' : '#b5524c')
+    box(x, 0.752, 2.479, 0.443, 0.09, 0.278, j % 3 ? '#5e3d42' : '#523439')
     if (j % 3 !== 2) spray(shop, x, 0.875 + 0.126 * Math.sin(j), 2.299, 0.257, 6)
   }
   paint.finish()

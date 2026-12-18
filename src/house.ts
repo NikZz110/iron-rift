@@ -144,8 +144,8 @@ export function shell(shop: Workshop) {
     frame(center, (top + base) / 2, width, 0.044, 0.058, ivory)
     if (at === -1.68 || at === 0.92)
       for (const s of [-1, 1]) {
-        frame(center + (s * width) / 2, (top + base) / 2, 0.115, top - base + 0.185, 0.062, '#935143', 0.135)
-        frame(center, s > 0 ? top : base, width + 0.19, 0.096, 0.065, '#935143', 0.135)
+        frame(center + (s * width) / 2, (top + base) / 2, 0.115, top - base + 0.185, 0.062, '#3d302f', 0.135)
+        frame(center, s > 0 ? top : base, width + 0.19, 0.096, 0.065, '#3d302f', 0.135)
       }
     if (!cross && at !== 0.92) {
       const sign = at === -1.68 ? -1 : 1

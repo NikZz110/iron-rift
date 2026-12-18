@@ -5,9 +5,7 @@ import { front, patio, bedroom, bedroomDoor, study, studyDoor, cupboard, refrige
 import type { Motion } from './motion'
 import { texture } from './workshop'
 import { golfChannel } from './man-cave'
-import { addJerry } from './jerry-smith'
-import { JerryRoutine, television as caveDisplay } from './jerry-routine'
-import type { Point } from './portals'
+import { television as caveDisplay } from './jerry-routine'
 import { display } from './media'
 import { frontRotation } from './daylight'
 import { limitPointLights } from './occlusion'
@@ -62,10 +60,10 @@ export function houseActions(scene: T.Scene, sim: Motion) {
   const rotation = frontRotation(scene).value
   rotation.set(1, 0)
   entry.position.set(front[0], 0, front[2])
-  const brown = '#754834',
-    silver = '#736762',
-    brass = '#d5a248',
-    white = '#ffefcf'
+  const brown = '#4a322a',
+    silver = '#5f646e',
+    brass = '#c79746',
+    white = '#313540'
   // The door is one collision leaf. Build the stiles around two real panes.
   block(entry, 0, 0.598, 0, front[3], 1.196, front[5], brown)
   block(entry, 0, 2.243, 0, front[3], 0.174, front[5], brown)
@@ -229,9 +227,8 @@ export function houseActions(scene: T.Scene, sim: Motion) {
   const indicator = new T.Mesh(new T.SphereGeometry(0.007, 10, 6), new T.MeshBasicMaterial({ color: '#ff553c' }))
   indicator.position.set(16.825, 0.841, -11.273)
   const { screen: golf, birdie } = golfChannel()
-  const jerry = new JerryRoutine()
-  const actor = addJerry(scene)
-  const caveRemote = actor.remote.position
+  birdie.visible = false
+  const caveRemote = new T.Vector3(22.18, 0.62, -11.02)
   const golfTarget = doors.length + switches.length + 1
   scene.add(screen, indicator, golf)
   function target(camera: T.Camera) {
@@ -280,14 +277,9 @@ export function houseActions(scene: T.Scene, sim: Motion) {
   }
   return {
     doors,
-    jerry,
     switches,
     get weatherOn() { return screen.visible },
     get golfOn() { return golf.visible },
-    animateJerry(reduced = false) {
-      birdie.visible = jerry.putt > 12.76 && jerry.putt < 15.55
-      actor.update(jerry, reduced)
-    },
     hint(camera: T.Camera) {
       const i = target(camera)
       if (i < 0) return ''
@@ -324,10 +316,9 @@ export function houseActions(scene: T.Scene, sim: Motion) {
       } else doors[i].open = !doors[i].open
       return true
     },
-    step(dt: number, player?: Point, portal?: Point) {
-      if (jerry.step(dt, golf.visible, player, portal, doors)) golf.visible = true
+    step(dt: number) {
       doors.forEach((door, i) => {
-        if (!door.advance(dt, sim.position, jerry)) return
+        if (!door.advance(dt, sim.position)) return
         groups[i].position.set(door.x, groups[i].position.y, door.z)
         groups[i].rotation.y = door.yaw
         if (door.solid === front) rotation.set(Math.cos(door.yaw), Math.sin(door.yaw))

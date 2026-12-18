@@ -6,10 +6,10 @@ export type Point = [number, number, number]
 // Physical size of each repeat, in metres. Mix some paint back into the ink
 // so the mortar and shingle lines stay secondary to the silhouette pass.
 const finishes = {
-  chestnut: [3.53, 3.99, '#713b3280'],
-  plaster: [3.73, 3.48, '#fffaee4a'],
-  redBrick: [2.26, 2.03, '#ad3e4987'],
-  cedar: [2.52, 1.77, '#75382b56'],
+  chestnut: [3.53, 3.99, '#4c4452', '#26242c66'],
+  plaster: [3.73, 3.48, '#4a5161', '#3339467a'],
+  redBrick: [2.26, 2.03, '#69464d', '#442b316b'],
+  cedar: [2.52, 1.77, '#5a4138', '#33252159'],
 } as const
 type Finish = keyof typeof finishes
 
@@ -47,7 +47,11 @@ export function cladding(shop: Pick<Workshop, 'textured'>) {
       geometry.computeVertexNormals()
       const map = printTexture(key, 612, 612)
       const c = map.image.getContext('2d')!
+      c.globalCompositeOperation = 'multiply'
       c.fillStyle = finishes[key][2]
+      c.fillRect(0, 0, 612, 612)
+      c.globalCompositeOperation = 'source-over'
+      c.fillStyle = finishes[key][3]
       c.fillRect(0, 0, 612, 612)
       map.wrapS = T.MirroredRepeatWrapping
       map.wrapT = T.RepeatWrapping

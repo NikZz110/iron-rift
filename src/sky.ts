@@ -10,15 +10,16 @@ function cloudAtlas() {
     function cloud(outline: string, shadow: string, light: string) {
       c.save()
       const shape = new Path2D(outline)
-      const cream = c.createLinearGradient(0, 30, 0, 160)
-      cream.addColorStop(0, '#fff3e3')
-      cream.addColorStop(1, '#f5f4fc')
-      c.fillStyle = cream
+      const sunset = c.createLinearGradient(0, 26, 0, 162)
+      sunset.addColorStop(0, '#f89476')
+      sunset.addColorStop(0.55, '#c25b82')
+      sunset.addColorStop(1, '#633a72')
+      c.fillStyle = sunset
       c.fill(shape)
       c.clip(shape)
-      c.fillStyle = '#d9e4fa'
+      c.fillStyle = '#3f2459'
       c.fill(new Path2D(shadow))
-      c.fillStyle = '#fffdf1'
+      c.fillStyle = '#ffcb82'
       c.fill(new Path2D(light))
       c.restore()
       c.translate(0, 192)
@@ -151,14 +152,26 @@ export function daylightSky(scene: T.Scene, sunlight: T.Vector3) {
       uniform vec3 sun;
       void main() {
         vec3 ray = normalize(direction);
-        float h = clamp(ray.y,0.,1.);
-        vec3 blue = mix(vec3(.46,.79,.99), vec3(.07,.38,.96), 1.-pow(1.-h, 3.8));
-        blue = mix(blue, vec3(.042,.18,.65), smoothstep(.44,1.,h));
-        float d = length(ray - sun);
-        vec3 gold = vec3(1.,.945,.75);
-        blue = mix(blue, gold, .22*exp(-5.*d) + .48*exp(-17.*d));
-        blue = mix(blue, vec3(1.,.99,.86), 1.-smoothstep(.043,.046,d));
-        gl_FragColor = vec4(blue,1.);
+        float h = clamp(ray.y, 0., 1.);
+        vec3 sunDir = normalize(vec3(sun.x, max(0.24 * length(sun.xz), 0.14), sun.z));
+        float horizSun = clamp(dot(normalize(vec3(ray.x, 0., ray.z) + vec3(1e-5)), normalize(vec3(sunDir.x, 0., sunDir.z))), 0., 1.);
+        // GTA 6-style twilight gradient: warm orange-peach horizon -> coral-magenta -> deep violet-indigo zenith.
+        vec3 horizon = mix(vec3(.74, .34, .48), vec3(.98, .50, .28), pow(horizSun, 1.35));
+        vec3 midSky = mix(vec3(.38, .20, .48), vec3(.80, .33, .49), pow(horizSun, 1.6));
+        vec3 zenith = vec3(.09, .065, .22);
+        vec3 sky = mix(horizon, midSky, smoothstep(0., .28, h));
+        sky = mix(sky, zenith, smoothstep(.20, .86, h));
+        // Warm amber glow band hugging the horizon toward the setting sun.
+        float band = exp(-6.2 * h) * pow(horizSun, 1.9);
+        sky = mix(sky, vec3(1., .68, .32), .56 * band);
+        // Setting sun disc and soft orange-gold halo.
+        float d = length(ray - sunDir);
+        vec3 glow = vec3(1., .69, .36);
+        sky = mix(sky, glow, .30 * exp(-3.6 * d) + .54 * exp(-13. * d));
+        sky = mix(sky, vec3(1., .91, .68), 1. - smoothstep(.046, .054, d));
+        // Blend below horizon cleanly into the purple evening fog.
+        sky = mix(sky, vec3(.32, .18, .35), smoothstep(0., -.22, ray.y));
+        gl_FragColor = vec4(sky, 1.);
         #include <colorspace_fragment>
       }`,
   }))

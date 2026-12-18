@@ -1,9 +1,7 @@
 import * as T from 'three'
 import { drawAll } from './warmup'
-import { Companion } from './companion'
 import type { Motion } from './motion'
 import { ramp, ink } from './toon'
-import { addMorty } from './morty'
 import { fitLeftHand, IdleGestures, poseIdle } from './idle'
 import { Equipment } from './equipment'
 import { reservoir } from './reservoir'
@@ -18,39 +16,84 @@ const mugHome = new T.Vector3().copy(mugPosition)
 function finishModels(models: T.Group[]) {
   const paints = new Map<T.Material, T.Material>()
   for (const root of models) {
-    const character = !!root.getObjectByName('Morty')
+    const viewRig = root.name === 'ViewRig' || !!root.getObjectByName('CoatSleeve')
     const outlined: T.Mesh[] = []
     root.traverse((o) => {
       if (!(o instanceof T.Mesh)) return
       const m = o.material as T.MeshStandardMaterial
       if (!paints.has(m)) {
-        // Keep the colors legible in the shaded garage.
-        const softFill = m.name === 'skin' || character
-        const detail = character && /^(mInk|mPupil|mMouth|mTeeth|mTongue)$/.test(m.name)
-        paints.set(
-          m,
-          detail || m.name === 'panel'
-            ? new T.MeshBasicMaterial({ color: m.color })
-            : new T.MeshToonMaterial({
-                color: softFill ? m.color.clone().multiplyScalar(0.52) : m.color,
-                gradientMap: ramp,
-                emissive: softFill
-                  ? m.color.clone().multiplyScalar(0.43)
-                  : m.name === 'lamp'
-                    ? '#145c13'
-                    : '#000000',
-              }),
-        )
+        if (viewRig && m.name === 'sleeve') {
+          // Black leather jacket sleeve with legible cel-shaded folds.
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#1e2129',
+              emissive: '#090b10',
+              gradientMap: ramp,
+            }),
+          )
+        } else if (viewRig && m.name === 'shirt') {
+          // Dark cuff under the leather sleeve.
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#2b303a',
+              emissive: '#0c0f15',
+              gradientMap: ramp,
+            }),
+          )
+        } else if (viewRig && m.name === 'shell') {
+          // Dark metallic sci-fi gun housing.
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#30394a',
+              emissive: '#101822',
+              gradientMap: ramp,
+            }),
+          )
+        } else if (viewRig && m.name === 'bezel') {
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#181e28',
+              emissive: '#081014',
+              gradientMap: ramp,
+            }),
+          )
+        } else if (viewRig && m.name === 'dial') {
+          paints.set(
+            m,
+            new T.MeshToonMaterial({
+              color: '#141a22',
+              emissive: '#144435',
+              gradientMap: ramp,
+            }),
+          )
+        } else if (viewRig && (m.name === 'lamp' || m.name === 'panel')) {
+          // Neon-green (#8dffcf) sci-fi glow on emitters and readout panel.
+          paints.set(m, new T.MeshBasicMaterial({ color: '#8dffcf' }))
+        } else {
+          // Keep the colors legible in the shaded garage.
+          const softFill = m.name === 'skin'
+          paints.set(
+            m,
+            m.name === 'panel'
+              ? new T.MeshBasicMaterial({ color: m.color })
+              : new T.MeshToonMaterial({
+                  color: softFill ? m.color.clone().multiplyScalar(0.52) : m.color,
+                  gradientMap: ramp,
+                  emissive: softFill
+                    ? m.color.clone().multiplyScalar(0.43)
+                    : m.name === 'lamp'
+                      ? '#8dffcf'
+                      : '#000000',
+                }),
+          )
+        }
       }
       o.material = paints.get(m)!
       o.receiveShadow = true
-      if (
-        character &&
-        !/^(Cheeks|MortyEar|HairCap|Sclera|TeeBody|ShortSleeve|UpperArm|LowerArm|Palm|Digit|Thumb|Denim|Waist|Shoe|Outsole)/.test(
-          o.name,
-        )
-      )
-        return
       if (
         !/^(Freckle|Crease|Catchlight|Brow|Smile|Iris|Screen|Reservoir|Badge|Coffee|Sensor|Emblem|Lace|Stud|Button|Emitter)/.test(
           o.name,
@@ -88,34 +131,37 @@ export function poseViewModel(
   rig.rotateOnWorldAxis(screenAxis, 0.4 * profile)
 }
 
-export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room, Motion>) {
+export async function loadArt(scenes: Record<Room, T.Scene>, _worlds: Record<Room, Motion>) {
   const { garage } = scenes
   const loader = new GLTFLoader()
   const model = async (name: string) => (await loader.loadAsync('/models/' + name + '.glb')).scene
-  const [rig, mug, actor, hand, atlas, boxHands] = await Promise.all([
+  const [rig, mug, hand, atlas, boxHands] = await Promise.all([
     model('portal-gun'),
     model('mug'),
-    model('morty'),
     model('left-hand'),
     new T.TextureLoader().loadAsync('/artwork/xp20.webp'),
     model('box-hands'),
   ])
-  finishModels([rig, mug, actor])
+  finishModels([rig, mug])
   const wrist = rig.getObjectByName('Wrist')!
   const arm = rig.getObjectByName('ForearmPivot')!
   const armRest = arm.quaternion.clone()
   const elbow = arm.position.clone()
   const sleeveAxis = arm.getObjectByName('CoatSleeve')!.position.clone().normalize()
   const updateBottle = reservoir(rig)
+  // Subtle neon-green (#8dffcf) rim spill on the dark metallic portal gun casing.
+  const grip = rig.getObjectByName('Grip')
+  if (grip) {
+    const neonGlow = new T.PointLight('#8dffcf', 0.022, 0.34)
+    neonGlow.position.set(0, 0.04, -0.14)
+    grip.add(neonGlow)
+  }
   const equipment = new Equipment(rig, atlas, boxHands)
   let profile = 0,
     inspectGun = 0,
     front = 0,
     angle = 0
-  const routine = new Companion(worlds)
-  const companion = addMorty(garage, actor, routine)
-  const portal = new T.Vector3()
-  const lime = new T.Color('#85ff32'),
+  const lime = new T.Color('#8dffcf'),
     cyan = new T.Color('#38dfff')
   const turn = new T.Vector2(),
     sway = new T.Vector2()
@@ -124,8 +170,8 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
   // Render the fitted hand once, even when looking through a live portal.
   const overlay = new T.Scene()
   const lens = new T.PerspectiveCamera(67, 1, 0.01, 2)
-  const fill = new T.HemisphereLight('#fbfdff', '#bdc4d6', 2.2)
-  const key = new T.DirectionalLight('#fff1cd', 2.1)
+  const fill = new T.HemisphereLight('#d9caf5', '#87769e', 2.2)
+  const key = new T.DirectionalLight('#ffd7ad', 2.25)
   key.position.set(-2, 3, 1)
   overlay.add(rig, fill, key)
   const idle = new IdleGestures()
@@ -138,14 +184,12 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
   garage.add(studio)
   let mode = 0,
     fired = -10,
-    startled = -10,
     inspect = -10,
     last = 0
   let clearView = 0
   let pulse = 0,
     lift = 0
   return {
-    routine,
     equipment,
     get mugRaised() { return lift > 0 },
     interrupt() {
@@ -170,14 +214,8 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
     trigger(time: number) {
       fired = time
     },
-    portalOpened(time: number, room: Room, origin: T.Vector3, opposite?: T.Vector3) {
-      // The second click can complete a pair with the closer end beside Morty.
-      if (room !== routine.room) return
-      if (opposite && routine.position.distanceTo(opposite) < routine.position.distanceTo(origin))
-        origin = opposite
-      portal.copy(origin).y += 1.25
-      if (!routine.notice(portal)) return
-      startled = time
+    portalOpened(_time: number, _room: Room, _origin: T.Vector3, _opposite?: T.Vector3) {
+      // Reserved for future Iron M1LF companions.
     },
     update(
       time: number,
@@ -207,19 +245,14 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
               : 0
       })
       studio.intensity = neutral ? 1.9 : green ? 4 : 0
-      studio.color.set(green ? '#75ff72' : '#ffffff')
-      key.color.set(green ? '#75ff72' : neutral ? '#ffffff' : room === 'garage' ? '#f9fdff' : '#88caff')
-      key.intensity = green ? 4 : 2.1
-      fill.intensity = green ? 1.28 : 2.2
+      studio.color.set(green ? '#8dffcf' : '#ffffff')
+      key.color.set(green ? '#8dffcf' : neutral ? '#ffffff' : room === 'garage' ? '#ffd9b0' : '#88caff')
+      key.intensity = green ? 4 : 2.25
+      fill.intensity = green ? 1.35 : 2.2
       if (mode === 0) key.color.lerp(lime, spill[0] ?? 0).lerp(cyan, spill[1] ?? 0)
       // Let the held prop lag behind physical mouse turns, never portal rotations.
       sway.lerp(turn, 1 - Math.exp(-12 * seconds))
       turn.multiplyScalar(Math.exp(-9 * seconds))
-      if (actor.parent !== scenes[routine.room]) {
-        scenes[routine.room].add(actor)
-        startled = -10
-      }
-      companion.update(time, room, camera, seconds, startled, portal)
 
       equipment.update(time, seconds, reducedMotion)
       const age = time - fired
@@ -277,9 +310,7 @@ export async function loadArt(scenes: Record<Room, T.Scene>, worlds: Record<Room
           lightNames[mode],
           lift ? 'lifting' : 'resting',
           pulse ? 'recoil' : 'idle',
-          companion.report,
           equipment.switching ? 'switching' : item,
-          routine.state,
         ].join(' / ')
       )
     },

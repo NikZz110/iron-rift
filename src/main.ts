@@ -1,4 +1,3 @@
-import { insideDen } from './jerry-routine'
 import { houseActions } from './house-actions'
 import { drawAll, loadAssets, nextFrame, waitForGPU } from './warmup'
 import * as T from 'three'
@@ -10,7 +9,6 @@ import { Pair, Passage, Portals, exits, placement } from './portals'
 import { PortalTransit } from './portal-transit'
 import { PortalView } from './portal-view'
 import { loadArt } from './art'
-import { KitchenWalk } from './kitchen-walk'
 import { garage } from './garage'
 import { Motion, dt, eyeOffset } from './motion'
 import type { Mixer } from './audio'
@@ -66,8 +64,7 @@ export async function main(audio: Mixer) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const scenes = { garage: new T.Scene(), lab: new T.Scene() }
-  const walk = new KitchenWalk()
-  const breeze = await garage(scenes.garage, walk)
+  const breeze = await garage(scenes.garage)
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const house = houseActions(scenes.garage, worlds.garage)
   const lab = new LabActions(worlds.lab)
@@ -77,7 +74,7 @@ export async function main(audio: Mixer) {
     const animateLab = underground(scenes.lab)
     return { animateLab, art: await models }
   })
-  const soundscape = new Soundscape(audio, house, lab, walk, art)
+  const soundscape = new Soundscape(audio, house, lab, art)
   const transit = new PortalTransit()
   const portalView = new PortalView(renderer, scenes)
   const camera = new T.PerspectiveCamera(67, 1, 0.04, 130)
@@ -102,9 +99,7 @@ export async function main(audio: Mixer) {
   lines.visible = false
 
   // Settle the controller on the floor before the first input, without
-  // advancing game time, NPC routines or the opening gesture.
-  worlds.garage.placeBeth(walk.pose)
-  worlds.garage.placeJerry(house.jerry)
+  // advancing game time or the opening gesture.
   for (let i = 0; i < 3 && !sim.grounded; i++)
     sim.step({ forward: 0, right: 0, yaw: 0, sprint: false, jump: false })
 
@@ -460,11 +455,7 @@ export async function main(audio: Mixer) {
         lab.step(dt)
         prev.copy(curr)
         const paths = portals.active?.inRoom(room) ?? []
-        walk.step(dt, room === 'garage' ? curr : undefined)
-        worlds.garage.placeBeth(walk.pose)
-        const denPortal = portals.active?.inRoom('garage').find(path => insideDen(path.from.origin))
-        house.step(dt, room === 'garage' ? curr : undefined, denPortal?.from.origin)
-        worlds.garage.placeJerry(house.jerry)
+        house.step(dt)
         const jumped = jump && sim.grounded
         sim.step(
           {
@@ -497,7 +488,6 @@ export async function main(audio: Mixer) {
           until = 0
           autosave()
         }
-        art.routine.step(dt, room, yaw, view, portals.active)
         time += dt
         lag -= dt
         if (!isBossFightActive()) {
@@ -536,7 +526,6 @@ export async function main(audio: Mixer) {
       reducedMotion.matches,
       room === 'lab' && lab.reading(curr, yaw),
     )
-    house.animateJerry(reducedMotion.matches)
     animateLab(lab, time, reducedMotion.matches)
     breeze(time, room === 'garage' ? camera.position : undefined, reducedMotion.matches)
     const previous = portals.active
@@ -617,9 +606,7 @@ export async function main(audio: Mixer) {
         'PAIR    ' + (pair?.local ? 'local · left ↔ right' : view ? view.from.id + ' → ' + view.to.id : '—'),
         'SEED    ' + seed + '   TRIPS  ' + transfers,
         'ART     ' + art.report,
-        'MORTY   ' + art.routine.position.x.toFixed(2) + ' ' + art.routine.position.z.toFixed(2),
         'HOUSE   ' + house.report,
-        'JERRY   ' + house.jerry.activity + ' lean ' + house.jerry.lean.toFixed(2),
         'BREEZE  ' + (reducedMotion.matches ? 'still' : 'active'),
       ].join('\n')
     }

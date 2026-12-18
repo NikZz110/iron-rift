@@ -7,7 +7,7 @@ import type { Cladding, Point } from './cladding'
 
 type Section = [z: number, height: number][]
 type Structure = Pick<Workshop, 'part' | 'box'>
-const fascia = '#64362c', ridge = '#70392b', cream = '#fff2d6'
+const fascia = '#2e2a30', ridge = '#3b3338', cream = '#3b404c'
 
 // Hip caps follow the actual diagonal edges, including the short returns
 // on the skirt under the balcony.
@@ -60,8 +60,8 @@ export function roofline(shop: Structure, paint?: Cladding) {
   box(9.95, 5.486, -11.6, 13.52, 0.109, 0.162, ridge)
   box(9.95, pitch(-5.42) + 0.193, -5.42, 13.51, 0.089, 0.137, ridge)
   box(11.13, 3.004, -1.45, 15.62, 0.058, 0.31, fascia, 0, 0, false)
-  box(11.07, 3.066, -1.287, 15.76, 0.116, 0.088, '#542d28')
-  box(11.07, 3.006, -1.302, 15.76, 0.064, 0.117, '#ffe3b9')
+  box(11.07, 3.066, -1.287, 15.76, 0.116, 0.088, '#262329')
+  box(11.07, 3.006, -1.302, 15.76, 0.064, 0.117, '#343944')
 
   // Box in the unused space over the first treads. The ceiling stays at
   // its playable height and the suite and stair walls remain in place.
@@ -79,7 +79,7 @@ export function roofline(shop: Structure, paint?: Cladding) {
   const l = west - 0.34, r = east + 0.34, f = deckStart + 0.36, b = -15.88
   const x = (l + r) / 2, z = (f + b) / 2
   box(x, 6.034, z, east - west, 0.242, 13.08, cream, 0, 0, false)
-  box(x, 6.135, z, r - l, 0.082, f - b, '#ffdfac')
+  box(x, 6.135, z, r - l, 0.082, f - b, '#343944')
   box(x, 6.239, z, r - l, 0.149, f - b, fascia)
   const fl: Point = [l, 6.314, f], fr: Point = [r, 6.314, f]
   const bl: Point = [l, 6.314, b], br: Point = [r, 6.314, b]
@@ -117,7 +117,7 @@ export function roofline(shop: Structure, paint?: Cladding) {
       fascia, new T.Matrix4().makeTranslation(0, 0, deckStart))
   }
   // The west soffit meets the foyer wall. Only the east side runs back to the deck start.
-  for (const [y, h, color] of [[2.864, 0.124, fascia], [2.785, 0.06, '#ffe6bf']] as const) {
+  for (const [y, h, color] of [[2.864, 0.124, fascia], [2.785, 0.06, '#343944']] as const) {
     box((left + right) / 2, y, (lip + 1) / 2, right - left, h, lip - 1, color)
     for (const [side, start] of [[left + 0.195, frontWall], [right - 0.195, deckStart]])
       box(side, y, (1 + start) / 2, 0.39, h, 1 - start, color)
